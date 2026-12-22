@@ -1,0 +1,64 @@
+# ==========================================
+# Inspector SQL - Archivos excluidos de Git
+# ==========================================
+
+# Entornos virtuales de Python
+.venv/
+venv/
+env/
+
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribucion y empaquetado
+build/
+dist/
+*.egg-info/
+
+# Pruebas y cobertura
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Herramientas de analisis
+.ruff_cache/
+.mypy_cache/
+
+# Variables de entorno y configuracion sensible
+.env
+.env.*
+!.env.example
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# Archivos temporales
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Logs
+*.log
+logs/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Volcados de memoria
+core
+core.[0-9]*
+
+# Dependencias frontend (si se utilizan en el futuro)
+node_modules/
+
+# Consultas SQL privadas
+consultas_privadas/
