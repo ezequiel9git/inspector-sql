@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Analizador SQL | Inspector SQL
+{% endblock %}
+
+{% block contenido %}
+
+<section class="encabezado-pagina">
+
+    <span class="etiqueta">SQL WORKSPACE</span>
+
+    <h1>Analizador SQL</h1>
+
+    <p>
+        Explora la estructura de tus consultas y comprende
+        sus componentes sin conectarte a una base de datos.
+    </p>
+
+</section>
+
+<section class="panel">
+
+    <div class="cabecera-panel">
+
+        <h2>Editor de consultas</h2>
+
+        <div class="selector-dialecto">
+
+            <label for="dialecto">Dialecto</label>
+
+            <select id="dialecto">
+
+                <option value="oracle">Oracle</option>
+                <option value="postgres">PostgreSQL</option>
+                <option value="mysql">MySQL</option>
+                <option value="tsql">SQL Server</option>
+                <option value="sqlite">SQLite</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <label class="solo-lectores" for="consulta">
+        Consulta SQL
+    </label>
+
+    <textarea
+        id="consulta"
+        class="editor-sql"
+        spellcheck="false"
+        maxlength="50000"
+        placeholder="Introduce aquí tu consulta SQL..."
+    >SELECT
+    e.nombre,
+    e.apellidos,
+    d.denominacion
+FROM empleados e
+INNER JOIN departamentos d
+    ON e.id_departamento = d.id_departamento
+WHERE e.activo = 'S';</textarea>
+
+    <div class="acciones">
+
+        <button id="btn-analizar" class="boton primario">
+            Analizar consulta
+        </button>
+
+        <button id="btn-ejemplo" class="boton secundario">
+            Cargar ejemplo
+        </button>
+
+        <button id="btn-limpiar" class="boton secundario">
+            Limpiar
+        </button>
+
+    </div>
+
+</section>
+
+<div
+    id="mensaje"
+    class="mensaje"
+    role="status"
+    aria-live="polite"
+    hidden
+></div>
+
+<section id="resultados" hidden>
+
+    <div class="metricas">
+
+        <article class="tarjeta-metrica">
+            <span>Tablas</span>
+            <strong id="total-tablas">0</strong>
+        </article>
+
+        <article class="tarjeta-metrica">
+            <span>Columnas</span>
+            <strong id="total-columnas">0</strong>
+        </article>
+
+        <article class="tarjeta-metrica">
+            <span>JOIN</span>
+            <strong id="total-uniones">0</strong>
+        </article>
+
+        <article class="tarjeta-metrica">
+            <span>Subconsultas</span>
+            <strong id="total-subconsultas">0</strong>
+        </article>
+
+    </div>
+
+    <div class="rejilla-resultados">
+
+        <article class="panel">
+
+            <h2>Tablas identificadas</h2>
+
+            <div class="contenedor-tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tabla</th>
+                            <th>Esquema</th>
+                            <th>Alias</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lista-tablas"></tbody>
+                </table>
+            </div>
+
+        </article>
+
+        <article class="panel">
+
+            <h2>Columnas seleccionadas</h2>
+
+            <div class="contenedor-tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expresión</th>
+                            <th>Alias</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lista-columnas"></tbody>
+                </table>
+            </div>
+
+        </article>
+
+    </div>
+
+    <article class="panel">
+
+        <h2>Consulta formateada</h2>
+
+        <pre id="consulta-formateada"></pre>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script
+    src="{{ url_for('static', filename='js/analizador.js') }}"
+    defer
+></script>
+
+{% endblock %}

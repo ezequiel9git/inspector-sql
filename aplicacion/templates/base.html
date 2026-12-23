@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{% block titulo %}Inspector SQL{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/estilos.css') }}"
+    >
+</head>
+
+<body>
+
+    <header class="cabecera">
+
+        <div class="marca">
+            <div class="logotipo">&lt;/&gt;</div>
+
+            <div>
+                <span class="nombre-aplicacion">
+                    Inspector SQL
+                </span>
+
+                <span class="subtitulo-marca">
+                    SQL Developer Toolkit
+                </span>
+            </div>
+        </div>
+
+        <div class="indicador-version">
+            v{{ version }}
+        </div>
+
+    </header>
+
+    <div class="estructura">
+
+        <aside class="barra-lateral">
+
+            <p class="titulo-navegacion">
+                ESPACIO DE TRABAJO
+            </p>
+
+            <nav aria-label="Navegación principal">
+
+                <a class="enlace activo" href="/">
+                    <span aria-hidden="true">◈</span>
+                    Analizador SQL
+                </a>
+
+                <span class="enlace deshabilitado">
+                    <span aria-hidden="true">≡</span>
+                    Formateador
+                </span>
+
+                <span class="enlace deshabilitado">
+                    <span aria-hidden="true">⇄</span>
+                    Comparador
+                </span>
+
+                <span class="enlace deshabilitado">
+                    <span aria-hidden="true">⚠</span>
+                    Advertencias
+                </span>
+
+                <span class="enlace deshabilitado">
+                    <span aria-hidden="true">⌘</span>
+                    Relaciones
+                </span>
+
+            </nav>
+
+            <div class="privacidad">
+                <strong>Análisis local</strong>
+
+                <p>
+                    Tus consultas no se ejecutan
+                    ni se almacenan.
+                </p>
+            </div>
+
+        </aside>
+
+        <main class="contenido">
+
+            {% block contenido %}{% endblock %}
+
+        </main>
+
+    </div>
+
+    <footer class="pie">
+        <span>● Entorno local</span>
+        <span>Inspector SQL · Versión {{ version }}</span>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
