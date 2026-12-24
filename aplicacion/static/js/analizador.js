@@ -10,6 +10,33 @@ const mensaje = document.getElementById("mensaje");
 const estadoVacio = document.getElementById("estado-vacio");
 const consultaEjemplo = consulta.defaultValue;
 
+// Mejora progresiva: si no se carga el bundle, el textarea sigue funcionando.
+function inicializarEditor() {
+    try {
+        if (window.InspectorEditor) {
+            return window.InspectorEditor.crear(
+                consulta,
+                document.getElementById("editor-codemirror"),
+                dialecto.value,
+                analizarConsulta
+            );
+        }
+    } catch (error) {
+        console.warn("No se pudo inicializar el editor avanzado.", error);
+    }
+
+    return {
+        establecerTexto(texto) { consulta.value = texto; },
+        establecerDialecto() {},
+        establecerSoloLectura(valor) { consulta.readOnly = valor; },
+        enfocar() { consulta.focus(); },
+        limpiarDiagnostico() {},
+        mostrarDiagnostico() {}
+    };
+}
+
+const editor = inicializarEditor();
+
 function actualizarEstado(estado, texto) {
     document.getElementById("estado-analisis").dataset.estado = estado;
     document.getElementById("texto-estado").textContent = texto;
@@ -44,6 +71,7 @@ function actualizarEstadisticas() {
 
 // Cuando el SQL cambia, el resultado anterior deja de ser válido.
 function invalidarResultados() {
+    editor.limpiarDiagnostico();
     actualizarEstadisticas();
     ocultarMensaje();
     actualizarEstado("pendiente", "Pendiente");
@@ -107,7 +135,7 @@ function establecerEstadoCarga(cargando) {
     botonAnalizar.disabled = cargando;
     botonEjemplo.disabled = cargando;
     botonLimpiar.disabled = cargando;
-    consulta.readOnly = cargando;
+    editor.establecerSoloLectura(cargando);
     dialecto.disabled = cargando;
     document.getElementById("texto-btn-analizar").textContent =
         cargando ? "Analizando…" : "Analizar consulta";
@@ -117,13 +145,16 @@ async function analizarConsulta() {
     if (botonAnalizar.disabled) return;
 
     ocultarMensaje();
-    const textoConsulta = consulta.value.trim();
+    editor.limpiarDiagnostico();
 
-    if (!textoConsulta) {
+    // Conservamos los saltos y espacios para ubicar los errores del parser.
+    const textoConsulta = consulta.value;
+
+    if (!textoConsulta.trim()) {
         actualizarEstado("pendiente", "Pendiente");
         mostrarEstadoVacio("No hay consulta", "Escribe o pega una consulta SELECT en el editor.");
         mostrarMensaje("Introduce una consulta SQL antes de analizar.", true);
-        consulta.focus();
+        editor.enfocar();
         return;
     }
 
@@ -144,14 +175,21 @@ async function analizarConsulta() {
 
         const datos = await respuesta.json();
         if (!respuesta.ok || !datos.correcto) {
-            throw new Error(datos.error || "No se pudo analizar la consulta.");
+            const error = new Error(datos.error || "No se pudo analizar la consulta.");
+            error.ubicacion = datos.ubicacion;
+            throw error;
         }
 
         mostrarResultados(datos.resultado);
     } catch (error) {
         actualizarEstado("error", "Error de análisis");
         mostrarEstadoVacio("No se pudo analizar", "Revisa el mensaje de error del editor y vuelve a intentarlo.");
-        mostrarMensaje(error.message, true);
+        const ubicacion = error.ubicacion;
+        const texto = ubicacion
+            ? `${error.message} Línea ${ubicacion.linea}, columna ${ubicacion.columna}.`
+            : error.message;
+        mostrarMensaje(texto, true);
+        editor.mostrarDiagnostico(ubicacion, texto);
     } finally {
         establecerEstadoCarga(false);
     }
@@ -159,19 +197,27 @@ async function analizarConsulta() {
 
 botonAnalizar.addEventListener("click", analizarConsulta);
 consulta.addEventListener("input", invalidarResultados);
-dialecto.addEventListener("change", invalidarResultados);
+dialecto.addEventListener("change", () => {
+    editor.establecerDialecto(dialecto.value);
+    invalidarResultados();
+});
+
+consulta.addEventListener("editor-limite", () => {
+    mostrarMensaje("La consulta no puede superar los 50.000 caracteres.", true);
+});
 
 botonEjemplo.addEventListener("click", () => {
-    consulta.value = consultaEjemplo;
+    editor.establecerTexto(consultaEjemplo);
     dialecto.value = "oracle";
+    editor.establecerDialecto(dialecto.value);
     invalidarResultados();
-    consulta.focus();
+    editor.enfocar();
 });
 
 botonLimpiar.addEventListener("click", () => {
-    consulta.value = "";
+    editor.establecerTexto("");
     invalidarResultados();
-    consulta.focus();
+    editor.enfocar();
 });
 
 consulta.addEventListener("keydown", (evento) => {

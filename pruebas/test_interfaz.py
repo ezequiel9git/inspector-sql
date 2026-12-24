@@ -57,3 +57,26 @@ def test_recursos_frontend_disponibles():
             respuesta = cliente.get(ruta)
             assert respuesta.status_code == 200
             assert respuesta.data
+
+
+def test_editor_avanzado_con_alternativa_nativa():
+    elementos = obtener_elementos()
+    por_id = {attrs["id"]: (tag, attrs) for tag, attrs in elementos if "id" in attrs}
+    assert por_id["consulta"][0] == "textarea"
+    assert "hidden" not in por_id["consulta"][1]
+    assert "hidden" in por_id["editor-codemirror"][1]
+
+    scripts = [attrs["src"] for tag, attrs in elementos if tag == "script" and "src" in attrs]
+    assert scripts.index("/static/vendor/editor-sql.js") < scripts.index("/static/js/analizador.js")
+    assert all(ruta.startswith("/static/") for ruta in scripts)
+
+
+def test_recursos_editor_locales():
+    with crear_aplicacion().test_client() as cliente:
+        editor = cliente.get("/static/vendor/editor-sql.js")
+        licencias = cliente.get("/static/vendor/LICENCIAS-editor.txt")
+
+    assert editor.status_code == 200
+    assert b"InspectorEditor" in editor.data
+    assert licencias.status_code == 200
+    assert b"@codemirror/lang-sql" in licencias.data

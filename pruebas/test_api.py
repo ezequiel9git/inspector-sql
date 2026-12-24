@@ -137,3 +137,25 @@ def test_rechazar_consulta_demasiado_larga(cliente):
     )
 
     assert respuesta.status_code == 400
+
+
+def test_error_sintactico_incluye_posicion():
+    with crear_aplicacion().test_client() as cliente:
+        respuesta = cliente.post(
+            "/api/analizar",
+            json={"consulta": "\nSELECT nombre\nFROM )", "dialecto": "oracle"},
+        )
+
+    assert respuesta.status_code == 400
+    assert respuesta.get_json()["ubicacion"] == {"linea": 3, "columna": 6, "longitud": 1}
+
+
+def test_error_no_sintactico_no_inventa_posicion():
+    with crear_aplicacion().test_client() as cliente:
+        respuesta = cliente.post(
+            "/api/analizar",
+            json={"consulta": "DELETE FROM empleados", "dialecto": "oracle"},
+        )
+
+    assert respuesta.status_code == 400
+    assert respuesta.get_json().get("ubicacion") is None

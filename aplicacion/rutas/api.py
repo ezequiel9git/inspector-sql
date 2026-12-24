@@ -1,5 +1,5 @@
 from flask import Blueprint, current_app, jsonify, request
-from sqlglot.errors import SqlglotError
+from sqlglot.errors import ParseError, SqlglotError
 
 from aplicacion.servicios.analizador import analizar_consulta
 
@@ -79,6 +79,32 @@ def analizar():
             {
                 "correcto": False,
                 "error": str(error),
+            }
+        ), 400
+
+    except ParseError as error:
+        # SQLGlot devuelve la posición de fin del token que provocó el error.
+        datos_error = error.errors[0] if error.errors else {}
+        linea = datos_error.get("line")
+        columna = datos_error.get("col")
+        token = datos_error.get("highlight") or ""
+
+        ubicacion = None
+        if isinstance(linea, int) and isinstance(columna, int) and linea > 0 and columna > 0:
+            ubicacion = {
+                "linea": linea,
+                "columna": columna,
+                "longitud": max(1, len(token)) if "\n" not in token else 1,
+            }
+
+        return jsonify(
+            {
+                "correcto": False,
+                "error": (
+                    "No se ha podido interpretar la consulta. "
+                    "Comprueba su sintaxis y el dialecto seleccionado."
+                ),
+                "ubicacion": ubicacion,
             }
         ), 400
 

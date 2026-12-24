@@ -53,6 +53,14 @@ GROUP BY d.denominacion
 HAVING COUNT(e.id) > 3
 ORDER BY salario_medio DESC;</textarea>
 
+        <div id="editor-codemirror" class="editor-codemirror" hidden></div>
+
+        <p id="ayuda-editor" class="ayuda-editor" hidden>
+            <span>Ctrl + Espacio: autocompletar</span>
+            <span>Ctrl + F: buscar</span>
+            <span>Esc, después Tab: salir del editor</span>
+        </p>
+
         <div class="acciones">
             <button id="btn-analizar" class="boton primario" type="button">
                 <svg class="icono" aria-hidden="true"><use href="#i-ejecutar"/></svg>
@@ -206,5 +214,6 @@ ORDER BY salario_medio DESC;</textarea>
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/arbol_sintactico.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/detalle_analisis.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/editor-sql.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/analizador.js') }}" defer></script>
 {% endblock %}
