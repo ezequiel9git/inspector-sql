@@ -111,6 +111,8 @@ function mostrarResultados(resultado) {
         "consulta-formateada"
     ).textContent = resultado.consulta_formateada;
 
+    mostrarDetalle(resultado);
+
     mostrarAST(resultado.ast);
 
     resultados.hidden = false;

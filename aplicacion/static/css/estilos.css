@@ -698,3 +698,42 @@ pre {
         padding-left: 12px;
     }
 }
+
+/* =========================================
+   ANÁLISIS ESTRUCTURAL DETALLADO
+   ========================================= */
+
+.metricas-detalle {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.grupo-detalle {
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.grupo-detalle summary {
+    cursor: pointer;
+    padding: 14px;
+    background: var(--superficie-secundaria);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.grupo-detalle p {
+    padding: 0 14px;
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.grupo-detalle table td {
+    overflow-wrap: anywhere;
+}

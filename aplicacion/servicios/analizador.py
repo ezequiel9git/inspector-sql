@@ -2,10 +2,11 @@ import sqlglot
 from sqlglot import exp
 
 from aplicacion.servicios.arbol_sintactico import construir_arbol
+from aplicacion.servicios.estructura import analizar_estructura
 
 
 def analizar_consulta(consulta: str, dialecto: str) -> dict:
-    """Realiza un análisis estructural preliminar de una consulta SQL."""
+    """Realiza el análisis estructural de una consulta de selección."""
 
     sentencias = [
         sentencia for sentencia in sqlglot.parse(consulta, read=dialecto) if sentencia is not None
@@ -16,43 +17,32 @@ def analizar_consulta(consulta: str, dialecto: str) -> dict:
 
     arbol = sentencias[0]
 
-    if not isinstance(arbol, exp.Select):
-        raise ValueError("Esta versión únicamente admite consultas SELECT simples.")
+    if not isinstance(arbol, (exp.Select, exp.SetOperation)):
+        raise ValueError("Esta versión únicamente admite consultas SELECT.")
 
-    tablas = [
-        {
-            "nombre": tabla.name,
-            "esquema": tabla.db,
-            "alias": tabla.alias,
-        }
-        for tabla in arbol.find_all(exp.Table)
-    ]
+    estructura = analizar_estructura(arbol, dialecto)
 
     columnas = [
         {
             "expresion": columna.sql(dialect=dialecto),
             "alias": columna.alias,
         }
-        for columna in arbol.expressions
+        for columna in arbol.selects
     ]
 
-    uniones = list(arbol.find_all(exp.Join))
-    subconsultas = list(arbol.find_all(exp.Subquery))
-
     return {
-        "tipo": "SELECT",
+        "tipo": type(arbol).__name__.upper(),
         "dialecto": dialecto,
-        "tablas": tablas,
+        "tablas": estructura["tablas"],
         "columnas": columnas,
         "metricas": {
-            "tablas": len(tablas),
+            **estructura["metricas"],
             "columnas": len(columnas),
-            "uniones": len(uniones),
-            "subconsultas": len(subconsultas),
         },
         "consulta_formateada": arbol.sql(
             dialect=dialecto,
             pretty=True,
         ),
         "ast": construir_arbol(arbol),
+        "detalle": estructura,
     }

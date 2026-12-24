@@ -93,17 +93,17 @@ WHERE e.activo = 'S';</textarea>
     <div class="metricas">
 
         <article class="tarjeta-metrica">
-            <span>Tablas</span>
+            <span>referencias externas</span>
             <strong id="total-tablas">0</strong>
         </article>
 
         <article class="tarjeta-metrica">
-            <span>Columnas</span>
+            <span>Expresiones de salida</span>
             <strong id="total-columnas">0</strong>
         </article>
 
         <article class="tarjeta-metrica">
-            <span>JOIN</span>
+            <span>JOIN / coma</span>
             <strong id="total-uniones">0</strong>
         </article>
 
@@ -118,7 +118,7 @@ WHERE e.activo = 'S';</textarea>
 
         <article class="panel">
 
-            <h2>Tablas identificadas</h2>
+            <h2>Tablas y vistas referenciadas</h2>
 
             <div class="contenedor-tabla">
                 <table>
@@ -138,7 +138,7 @@ WHERE e.activo = 'S';</textarea>
 
         <article class="panel">
 
-            <h2>Columnas seleccionadas</h2>
+            <h2>Expresiones de salida</h2>
 
             <div class="contenedor-tabla">
                 <table>
@@ -164,6 +164,25 @@ WHERE e.activo = 'S';</textarea>
         <pre id="consulta-formateada"></pre>
 
     </article>
+
+<article class="panel">
+
+    <h2>Análisis estructural detallado</h2>
+
+    <p class="descripcion-ast">
+        Las referencias se agrupan por ámbito. Sin conexión al catálogo,
+        no podemos verificar la existencia de las fuentes ni de las columnas.
+    </p>
+
+    <div
+        id="detalle-metricas"
+        class="metricas-detalle"
+    ></div>
+
+    <div id="detalle-tablas"></div>
+
+</article>
+
 <article class="panel panel-ast">
 
     <div class="cabecera-panel">
@@ -264,9 +283,13 @@ WHERE e.activo = 'S';</textarea>
 ></script>
 
 <script
-    src="{{ url_for('static', filename='js/analizador.js') }}"
+    src="{{ url_for('static', filename='js/detalle_analisis.js') }}"
     defer
 ></script>
 
+<script
+    src="{{ url_for('static', filename='js/analizador.js') }}"
+    defer
+></script>
 
 {% endblock %}
