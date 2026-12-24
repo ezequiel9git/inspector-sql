@@ -164,7 +164,94 @@ WHERE e.activo = 'S';</textarea>
         <pre id="consulta-formateada"></pre>
 
     </article>
+<article class="panel panel-ast">
 
+    <div class="cabecera-panel">
+
+        <div>
+
+            <span class="etiqueta">
+                ANÁLISIS ESTRUCTURAL
+            </span>
+
+            <h2>Árbol sintáctico SQL</h2>
+
+        </div>
+
+        <span class="insignia-ast">AST</span>
+
+    </div>
+
+    <p class="descripcion-ast">
+
+        Explora la representación interna de la consulta.
+        Expande los nodos para descubrir sus componentes
+        y relaciones jerárquicas.
+
+    </p>
+
+    <div class="resumen-ast">
+
+        <div class="dato-ast">
+
+            <span>Nodos representados</span>
+
+            <strong id="ast-total-nodos">0</strong>
+
+        </div>
+
+        <div class="dato-ast">
+
+            <span>Profundidad representada</span>
+
+            <strong id="ast-profundidad">0</strong>
+
+        </div>
+
+    </div>
+
+    <div class="barra-ast">
+
+        <span class="titulo-explorador">
+            EXPLORADOR DE NODOS
+        </span>
+
+        <div class="acciones-ast">
+
+            <button
+                id="btn-expandir-ast"
+                class="boton secundario"
+                type="button"
+            >
+                Expandir todo
+            </button>
+
+            <button
+                id="btn-contraer-ast"
+                class="boton secundario"
+                type="button"
+            >
+                Contraer todo
+            </button>
+
+        </div>
+
+    </div>
+
+    <p
+        id="ast-aviso"
+        class="aviso-ast"
+        hidden
+    >
+        El árbol se ha limitado por su tamaño o profundidad.
+    </p>
+
+    <div
+        id="contenedor-ast"
+        class="contenedor-ast"
+    ></div>
+
+</article>
 </section>
 
 {% endblock %}
@@ -172,8 +259,14 @@ WHERE e.activo = 'S';</textarea>
 {% block scripts %}
 
 <script
+    src="{{ url_for('static', filename='js/arbol_sintactico.js') }}"
+    defer
+></script>
+
+<script
     src="{{ url_for('static', filename='js/analizador.js') }}"
     defer
 ></script>
+
 
 {% endblock %}

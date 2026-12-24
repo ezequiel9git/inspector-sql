@@ -1,6 +1,8 @@
 import sqlglot
 from sqlglot import exp
 
+from aplicacion.servicios.arbol_sintactico import construir_arbol
+
 
 def analizar_consulta(consulta: str, dialecto: str) -> dict:
     """Realiza un análisis estructural preliminar de una consulta SQL."""
@@ -52,4 +54,5 @@ def analizar_consulta(consulta: str, dialecto: str) -> dict:
             dialect=dialecto,
             pretty=True,
         ),
+        "ast": construir_arbol(arbol),
     }
