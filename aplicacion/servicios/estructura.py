@@ -2,7 +2,6 @@ from sqlglot import exp
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.scope import Scope, traverse_scope
 
-
 CLAUSULAS = {
     "expressions": "SELECT",
     "from_": "FROM",
