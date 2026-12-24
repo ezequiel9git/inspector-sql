@@ -6,8 +6,11 @@ function mostrarDetalle(resultado) {
 
     const contenedor = document.getElementById("detalle-tablas");
 
+    const fuentes = document.getElementById("detalle-fuentes");
+
     resumen.replaceChildren();
     contenedor.replaceChildren();
+    fuentes.replaceChildren();
 
     const indicadores = [
         ["Fuentes externas únicas", "tablas_unicas"],
@@ -167,6 +170,7 @@ function mostrarDetalle(resultado) {
             panel.append(scroll);
         }
 
-        contenedor.append(panel);
+        const destino = clave === "fuentes" ? fuentes : contenedor;
+        destino.append(panel);
     }
 }

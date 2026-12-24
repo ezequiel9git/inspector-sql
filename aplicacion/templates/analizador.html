@@ -1,295 +1,210 @@
 {% extends "base.html" %}
 
-{% block titulo %}
-Analizador SQL | Inspector SQL
-{% endblock %}
+{% block titulo %}Analizador SQL | Inspector SQL{% endblock %}
 
 {% block contenido %}
+<div class="encabezado-pagina">
+    <div>
+        <h1>Analizador SQL</h1>
+        <p>Inspecciona la estructura de una consulta sin conexión a la base de datos.</p>
+    </div>
+</div>
 
-<section class="encabezado-pagina">
-
-    <span class="etiqueta">SQL WORKSPACE</span>
-
-    <h1>Analizador SQL</h1>
-
-    <p>
-        Explora la estructura de tus consultas y comprende
-        sus componentes sin conectarte a una base de datos.
-    </p>
-
-</section>
-
-<section class="panel">
-
-    <div class="cabecera-panel">
-
-        <h2>Editor de consultas</h2>
-
-        <div class="selector-dialecto">
-
-            <label for="dialecto">Dialecto</label>
-
-            <select id="dialecto">
-
-                <option value="oracle">Oracle</option>
-                <option value="postgres">PostgreSQL</option>
-                <option value="mysql">MySQL</option>
-                <option value="tsql">SQL Server</option>
-                <option value="sqlite">SQLite</option>
-
-            </select>
-
+<div class="espacio-trabajo">
+    <section class="panel panel-editor" aria-labelledby="titulo-editor">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
+                <h2 id="titulo-editor">Editor SQL</h2>
+            </div>
+            <div class="selector-dialecto">
+                <label for="dialecto">Dialecto</label>
+                <select id="dialecto">
+                    <option value="oracle">Oracle</option>
+                    <option value="postgres">PostgreSQL</option>
+                    <option value="mysql">MySQL</option>
+                    <option value="tsql">SQL Server</option>
+                    <option value="sqlite">SQLite</option>
+                </select>
+            </div>
         </div>
 
-    </div>
+        <div class="editor-barra">
+            <span><span class="punto-archivo"></span> consulta.sql</span>
+            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+        </div>
 
-    <label class="solo-lectores" for="consulta">
-        Consulta SQL
-    </label>
+        <label class="solo-lectores" for="consulta">Consulta SQL</label>
+        <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
+            autocomplete="off" placeholder="Escribe o pega una consulta SELECT...">WITH activos AS (
+    SELECT id, denominacion
+    FROM departamentos
+    WHERE activo = 'S'
+)
+SELECT
+    d.denominacion,
+    COUNT(e.id) AS empleados,
+    ROUND(AVG(e.salario), 2) AS salario_medio
+FROM activos d
+LEFT JOIN empleados e
+    ON d.id = e.id_departamento
+WHERE e.fecha_alta >= :P_FECHA
+GROUP BY d.denominacion
+HAVING COUNT(e.id) > 3
+ORDER BY salario_medio DESC;</textarea>
 
-    <textarea
-        id="consulta"
-        class="editor-sql"
-        spellcheck="false"
-        maxlength="50000"
-        placeholder="Introduce aquí tu consulta SQL..."
-    >SELECT
-    e.nombre,
-    e.apellidos,
-    d.denominacion
-FROM empleados e
-INNER JOIN departamentos d
-    ON e.id_departamento = d.id_departamento
-WHERE e.activo = 'S';</textarea>
+        <div class="acciones">
+            <button id="btn-analizar" class="boton primario" type="button">
+                <svg class="icono" aria-hidden="true"><use href="#i-ejecutar"/></svg>
+                <span id="texto-btn-analizar">Analizar consulta</span>
+                <kbd>Ctrl ↵</kbd>
+            </button>
 
-    <div class="acciones">
-
-        <button id="btn-analizar" class="boton primario">
-            Analizar consulta
-        </button>
-
-        <button id="btn-ejemplo" class="boton secundario">
-            Cargar ejemplo
-        </button>
-
-        <button id="btn-limpiar" class="boton secundario">
-            Limpiar
-        </button>
-
-    </div>
-
-</section>
-
-<div
-    id="mensaje"
-    class="mensaje"
-    role="status"
-    aria-live="polite"
-    hidden
-></div>
-
-<section id="resultados" hidden>
-
-    <div class="metricas">
-
-        <article class="tarjeta-metrica">
-            <span>referencias externas</span>
-            <strong id="total-tablas">0</strong>
-        </article>
-
-        <article class="tarjeta-metrica">
-            <span>Expresiones de salida</span>
-            <strong id="total-columnas">0</strong>
-        </article>
-
-        <article class="tarjeta-metrica">
-            <span>JOIN / coma</span>
-            <strong id="total-uniones">0</strong>
-        </article>
-
-        <article class="tarjeta-metrica">
-            <span>Subconsultas</span>
-            <strong id="total-subconsultas">0</strong>
-        </article>
-
-    </div>
-
-    <div class="rejilla-resultados">
-
-        <article class="panel">
-
-            <h2>Tablas y vistas referenciadas</h2>
-
-            <div class="contenedor-tabla">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Tabla</th>
-                            <th>Esquema</th>
-                            <th>Alias</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="lista-tablas"></tbody>
-                </table>
+            <div class="acciones-secundarias">
+                <button id="btn-ejemplo" class="boton secundario" type="button" title="Cargar ejemplo Oracle">
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                </button>
+                <button id="btn-limpiar" class="boton secundario" type="button">
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                </button>
             </div>
+        </div>
 
-        </article>
+        <div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+    </section>
 
-        <article class="panel">
-
-            <h2>Expresiones de salida</h2>
-
-            <div class="contenedor-tabla">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Expresión</th>
-                            <th>Alias</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="lista-columnas"></tbody>
-                </table>
+    <section class="panel panel-resultados" id="panel-resultados" aria-labelledby="titulo-resultados" aria-busy="false">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <svg class="icono" aria-hidden="true"><use href="#i-tabla"/></svg>
+                <h2 id="titulo-resultados">Resultados</h2>
             </div>
-
-        </article>
-
-    </div>
-
-    <article class="panel">
-
-        <h2>Consulta formateada</h2>
-
-        <pre id="consulta-formateada"></pre>
-
-    </article>
-
-<article class="panel">
-
-    <h2>Análisis estructural detallado</h2>
-
-    <p class="descripcion-ast">
-        Las referencias se agrupan por ámbito. Sin conexión al catálogo,
-        no podemos verificar la existencia de las fuentes ni de las columnas.
-    </p>
-
-    <div
-        id="detalle-metricas"
-        class="metricas-detalle"
-    ></div>
-
-    <div id="detalle-tablas"></div>
-
-</article>
-
-<article class="panel panel-ast">
-
-    <div class="cabecera-panel">
-
-        <div>
-
-            <span class="etiqueta">
-                ANÁLISIS ESTRUCTURAL
+            <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
+                <span class="punto-estado"></span><span id="texto-estado">Pendiente</span>
             </span>
-
-            <h2>Árbol sintáctico SQL</h2>
-
         </div>
 
-        <span class="insignia-ast">AST</span>
-
-    </div>
-
-    <p class="descripcion-ast">
-
-        Explora la representación interna de la consulta.
-        Expande los nodos para descubrir sus componentes
-        y relaciones jerárquicas.
-
-    </p>
-
-    <div class="resumen-ast">
-
-        <div class="dato-ast">
-
-            <span>Nodos representados</span>
-
-            <strong id="ast-total-nodos">0</strong>
-
+        <div id="estado-vacio" class="estado-vacio">
+            <div class="ilustracion-vacia" aria-hidden="true">
+                <svg viewBox="0 0 120 90">
+                    <path d="M60 26v14H22v15m38-15h38v15" class="trazo-vacio"/>
+                    <rect x="37" y="7" width="46" height="24" rx="5" class="nodo-vacio principal-vacio"/>
+                    <rect x="5" y="55" width="34" height="24" rx="5" class="nodo-vacio"/>
+                    <rect x="81" y="55" width="34" height="24" rx="5" class="nodo-vacio"/>
+                    <path d="M48 19h24M14 67h16m60 0h16" class="texto-vacio"/>
+                </svg>
+            </div>
+            <h3 id="titulo-vacio">Tu consulta, al detalle</h3>
+            <p id="texto-vacio">Pulsa Analizar consulta para descubrir sus fuentes, expresiones, parámetros y árbol sintáctico.</p>
         </div>
 
-        <div class="dato-ast">
+        <div id="resultados" hidden>
+            <div class="pestanas" role="tablist" aria-label="Resultados del análisis">
+                <button class="pestana" type="button" role="tab" id="tab-resumen" aria-selected="true" aria-controls="vista-resumen">Resumen</button>
+                <button class="pestana" type="button" role="tab" id="tab-fuentes" aria-selected="false" aria-controls="vista-fuentes" tabindex="-1">Fuentes</button>
+                <button class="pestana" type="button" role="tab" id="tab-detalle" aria-selected="false" aria-controls="vista-detalle" tabindex="-1">Detalle</button>
+                <button class="pestana" type="button" role="tab" id="tab-sql" aria-selected="false" aria-controls="vista-sql" tabindex="-1">SQL</button>
+                <button class="pestana" type="button" role="tab" id="tab-ast" aria-selected="false" aria-controls="vista-ast" tabindex="-1">AST</button>
+            </div>
 
-            <span>Profundidad representada</span>
+            <div class="vista-resultados" id="vista-resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="0">
+                <div class="encabezado-resumen">
+                    <div>
+                        <span class="texto-secundario">Tipo de consulta</span>
+                        <h3 id="tipo-consulta">SELECT</h3>
+                    </div>
+                    <span class="dialecto-resultado" id="dialecto-resultado">Oracle</span>
+                </div>
 
-            <strong id="ast-profundidad">0</strong>
+                <div class="metricas">
+                    <article class="tarjeta-metrica">
+                        <svg class="icono" aria-hidden="true"><use href="#i-tabla"/></svg>
+                        <span>Referencias externas</span>
+                        <strong id="total-tablas">0</strong>
+                    </article>
+                    <article class="tarjeta-metrica">
+                        <svg class="icono" aria-hidden="true"><use href="#i-columnas"/></svg>
+                        <span>Expresiones de salida</span>
+                        <strong id="total-columnas">0</strong>
+                    </article>
+                    <article class="tarjeta-metrica">
+                        <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
+                        <span>JOIN / coma</span>
+                        <strong id="total-uniones">0</strong>
+                    </article>
+                    <article class="tarjeta-metrica">
+                        <svg class="icono" aria-hidden="true"><use href="#i-subconsulta"/></svg>
+                        <span>Subconsultas</span>
+                        <strong id="total-subconsultas">0</strong>
+                    </article>
+                </div>
 
+                <h3 class="subtitulo-seccion">Estructura de la consulta</h3>
+                <div id="detalle-metricas" class="metricas-detalle"></div>
+                <p class="nota">Análisis estático. La existencia de tablas y columnas no se verifica contra un catálogo.</p>
+            </div>
+
+            <div class="vista-resultados" id="vista-fuentes" role="tabpanel" aria-labelledby="tab-fuentes" tabindex="0" hidden>
+                <div id="detalle-fuentes"></div>
+
+                <h3 class="subtitulo-seccion">Tablas y vistas referenciadas</h3>
+                <div class="contenedor-tabla">
+                    <table aria-label="Fuentes externas">
+                        <thead><tr><th>Tabla</th><th>Esquema</th><th>Alias</th></tr></thead>
+                        <tbody id="lista-tablas"></tbody>
+                    </table>
+                </div>
+
+                <h3 class="subtitulo-seccion">Expresiones de salida</h3>
+                <div class="contenedor-tabla">
+                    <table aria-label="Expresiones seleccionadas">
+                        <thead><tr><th>Expresión</th><th>Alias</th></tr></thead>
+                        <tbody id="lista-columnas"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="vista-resultados" id="vista-detalle" role="tabpanel" aria-labelledby="tab-detalle" tabindex="0" hidden>
+                <h3>Análisis por componente</h3>
+                <p class="nota">Expande las secciones para consultar los elementos de cada ámbito.</p>
+                <div id="detalle-tablas"></div>
+            </div>
+
+            <div class="vista-resultados" id="vista-sql" role="tabpanel" aria-labelledby="tab-sql" tabindex="0" hidden>
+                <div class="cabecera-seccion">
+                    <h3>Consulta formateada</h3>
+                    <button class="boton secundario" type="button" id="btn-copiar-sql">
+                        <svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg>
+                        Copiar
+                    </button>
+                </div>
+                <pre id="consulta-formateada"></pre>
+                <p id="estado-copia" class="nota" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="vista-resultados panel-ast" id="vista-ast" role="tabpanel" aria-labelledby="tab-ast" tabindex="0" hidden>
+                <div class="cabecera-seccion">
+                    <h3>Árbol sintáctico</h3>
+                    <span class="insignia-ast">AST</span>
+                </div>
+                <div class="resumen-ast">
+                    <div class="dato-ast"><span>Nodos representados</span><strong id="ast-total-nodos">0</strong></div>
+                    <div class="dato-ast"><span>Profundidad representada</span><strong id="ast-profundidad">0</strong></div>
+                </div>
+                <div class="barra-ast">
+                    <button id="btn-expandir-ast" class="boton secundario" type="button">Expandir todo</button>
+                    <button id="btn-contraer-ast" class="boton secundario" type="button">Contraer todo</button>
+                </div>
+                <p id="ast-aviso" class="aviso-ast" hidden>El árbol se ha limitado por su tamaño o profundidad.</p>
+                <div id="contenedor-ast" class="contenedor-ast"></div>
+            </div>
         </div>
-
-    </div>
-
-    <div class="barra-ast">
-
-        <span class="titulo-explorador">
-            EXPLORADOR DE NODOS
-        </span>
-
-        <div class="acciones-ast">
-
-            <button
-                id="btn-expandir-ast"
-                class="boton secundario"
-                type="button"
-            >
-                Expandir todo
-            </button>
-
-            <button
-                id="btn-contraer-ast"
-                class="boton secundario"
-                type="button"
-            >
-                Contraer todo
-            </button>
-
-        </div>
-
-    </div>
-
-    <p
-        id="ast-aviso"
-        class="aviso-ast"
-        hidden
-    >
-        El árbol se ha limitado por su tamaño o profundidad.
-    </p>
-
-    <div
-        id="contenedor-ast"
-        class="contenedor-ast"
-    ></div>
-
-</article>
-</section>
-
+    </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
-
-<script
-    src="{{ url_for('static', filename='js/arbol_sintactico.js') }}"
-    defer
-></script>
-
-<script
-    src="{{ url_for('static', filename='js/detalle_analisis.js') }}"
-    defer
-></script>
-
-<script
-    src="{{ url_for('static', filename='js/analizador.js') }}"
-    defer
-></script>
-
+<script src="{{ url_for('static', filename='js/arbol_sintactico.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/detalle_analisis.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/analizador.js') }}" defer></script>
 {% endblock %}

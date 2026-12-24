@@ -2,106 +2,96 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>{% block titulo %}Inspector SQL{% endblock %}</title>
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/estilos.css') }}"
-    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
-
 <body>
+    <!-- Definiciones de iconos locales y reutilizables. -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="iconos-svg" aria-hidden="true">
+        <defs>
+            <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 9l-3 3 3 3"/></symbol>
+            <symbol id="i-analizar" viewBox="0 0 24 24"><path d="m8 6-5 6 5 6m8-12 5 6-5 6m-2-15-4 18"/></symbol>
+            <symbol id="i-formato" viewBox="0 0 24 24"><path d="M4 5h16M8 10h12M8 15h12M4 20h16"/></symbol>
+            <symbol id="i-comparar" viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></symbol>
+            <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z M12 9v4m0 3v.1"/></symbol>
+            <symbol id="i-relaciones" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h7v8M6 10v7h8"/></symbol>
+            <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z M9 12l2 2 4-4"/></symbol>
+            <symbol id="i-ejecutar" viewBox="0 0 24 24"><path d="m8 4 13 8-13 8V4Z"/></symbol>
+            <symbol id="i-ejemplo" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h5M9 13h6m-6 4h6"/></symbol>
+            <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></symbol>
+            <symbol id="i-tabla" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11"/></symbol>
+            <symbol id="i-columnas" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
+            <symbol id="i-subconsulta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+            <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+            <symbol id="i-arbol" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/></symbol>
+        </defs>
+    </svg>
 
     <header class="cabecera">
-
         <div class="marca">
-            <div class="logotipo">&lt;/&gt;</div>
-
-            <div>
-                <span class="nombre-aplicacion">
-                    Inspector SQL
+            <a href="/" class="marca-enlace" aria-label="Inspector SQL, inicio">
+                <span class="logotipo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M6 23V9h8l5 6-5 8H6Zm14-14h6m-3 0v14m-3 0h6"/></svg>
                 </span>
-
-                <span class="subtitulo-marca">
-                    SQL Developer Toolkit
-                </span>
-            </div>
+                <span class="nombre-aplicacion">Inspector<span>SQL</span></span>
+            </a>
+            <button type="button" class="boton-icono alternar-menu" id="btn-menu"
+                aria-label="Contraer navegación" aria-controls="barra-lateral"
+                aria-expanded="true" title="Contraer navegación">
+                <svg class="icono" aria-hidden="true"><use href="#i-menu"/></svg>
+            </button>
         </div>
 
-        <div class="indicador-version">
-            v{{ version }}
+        <div class="cabecera-derecha">
+            <span class="estado-local"><span class="punto-estado"></span> Análisis local</span>
+            <span class="indicador-version">v{{ version }}</span>
         </div>
-
     </header>
 
-    <div class="estructura">
+    <div class="estructura" id="estructura">
+        <aside class="barra-lateral" id="barra-lateral">
+            <nav aria-label="Herramientas" class="navegacion">
+                <p class="titulo-navegacion">Herramientas</p>
 
-        <aside class="barra-lateral">
-
-            <p class="titulo-navegacion">
-                ESPACIO DE TRABAJO
-            </p>
-
-            <nav aria-label="Navegación principal">
-
-                <a class="enlace activo" href="/">
-                    <span aria-hidden="true">◈</span>
-                    Analizador SQL
+                <a class="enlace activo" href="/" aria-current="page" title="Analizador SQL">
+                    <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
+                    <span class="texto-navegacion">Analizador SQL</span>
                 </a>
-
-                <span class="enlace deshabilitado">
-                    <span aria-hidden="true">≡</span>
-                    Formateador
-                </span>
-
-                <span class="enlace deshabilitado">
-                    <span aria-hidden="true">⇄</span>
-                    Comparador
-                </span>
-
-                <span class="enlace deshabilitado">
-                    <span aria-hidden="true">⚠</span>
-                    Advertencias
-                </span>
-
-                <span class="enlace deshabilitado">
-                    <span aria-hidden="true">⌘</span>
-                    Relaciones
-                </span>
-
+                <button class="enlace deshabilitado" type="button" disabled title="Formateador: próximamente">
+                    <svg class="icono" aria-hidden="true"><use href="#i-formato"/></svg>
+                    <span class="texto-navegacion">Formateador</span>
+                </button>
+                <button class="enlace deshabilitado" type="button" disabled title="Comparador: próximamente">
+                    <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
+                    <span class="texto-navegacion">Comparador</span>
+                </button>
+                <button class="enlace deshabilitado" type="button" disabled title="Advertencias: próximamente">
+                    <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+                    <span class="texto-navegacion">Advertencias</span>
+                </button>
+                <button class="enlace deshabilitado" type="button" disabled title="Relaciones: próximamente">
+                    <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
+                    <span class="texto-navegacion">Relaciones</span>
+                </button>
             </nav>
 
             <div class="privacidad">
-                <strong>Análisis local</strong>
-
-                <p>
-                    Tus consultas no se ejecutan
-                    ni se almacenan.
-                </p>
+                <svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>
+                <span class="texto-navegacion">
+                    <strong>Privacidad</strong>
+                    <small>No se guardan ni ejecutan consultas.</small>
+                </span>
             </div>
-
         </aside>
 
-        <main class="contenido">
-
+        <main class="contenido" id="contenido">
             {% block contenido %}{% endblock %}
-
         </main>
-
     </div>
 
-    <footer class="pie">
-        <span>● Entorno local</span>
-        <span>Inspector SQL · Versión {{ version }}</span>
-    </footer>
-
+    <script src="{{ url_for('static', filename='js/interfaz.js') }}" defer></script>
     {% block scripts %}{% endblock %}
-
 </body>
 </html>
