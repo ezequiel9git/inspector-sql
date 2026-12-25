@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="dark light">
     <title>{% block titulo %}Inspector SQL{% endblock %}</title>
+    <script src="{{ url_for('static', filename='js/temas.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/temas.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
 <body>
@@ -48,6 +50,14 @@
 
         <div class="cabecera-derecha">
             <span class="estado-local"><span class="punto-estado"></span> Análisis local</span>
+            <div class="selector-tema" id="control-tema" hidden>
+                <label for="selector-tema">Tema</label>
+                <select id="selector-tema">
+                    <option value="automatico">Automático</option>
+                    <option value="claro">Claro</option>
+                    <option value="oscuro">Oscuro</option>
+                </select>
+            </div>
             <span class="indicador-version">v{{ version }}</span>
         </div>
     </header>

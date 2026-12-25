@@ -19,7 +19,7 @@ function lenguaje(dialecto) {
     return sql({ dialect: dialectos[dialecto] || StandardSQL, upperCaseKeywords: true });
 }
 
-const tema = EditorView.theme({
+const reglasTema = {
     "&": {
         height: "100%",
         color: "var(--texto)",
@@ -44,24 +44,24 @@ const tema = EditorView.theme({
         fontSize: "11px"
     },
     ".cm-lineNumbers .cm-gutterElement": { padding: "0 10px 0 8px" },
-    ".cm-activeLine": { backgroundColor: "#25304880" },
-    ".cm-activeLineGutter": { backgroundColor: "#253048", color: "var(--primario)" },
+    ".cm-activeLine": { backgroundColor: "var(--cm-linea-activa)" },
+    ".cm-activeLineGutter": { backgroundColor: "var(--cm-margen-activo)", color: "var(--primario)" },
     ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-        backgroundColor: "#57539c77"
+        backgroundColor: "var(--cm-seleccion)"
     },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--primario)" },
-    ".cm-matchingBracket": { backgroundColor: "#365f59", color: "#b5fbe3" },
-    ".cm-nonmatchingBracket": { backgroundColor: "#794252", color: "#ffafb5" },
+    ".cm-matchingBracket": { backgroundColor: "var(--cm-corchete-fondo)", color: "var(--cm-corchete-texto)" },
+    ".cm-nonmatchingBracket": { backgroundColor: "var(--error-borde)", color: "var(--error)" },
     ".cm-tooltip": {
         color: "var(--texto)",
         backgroundColor: "var(--superficie-secundaria)",
         border: "1px solid var(--borde)",
         borderRadius: "6px",
-        boxShadow: "0 4px 20px #00000055"
+        boxShadow: "0 4px 20px var(--sombra-emergente)"
     },
     ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
         color: "var(--texto)",
-        backgroundColor: "#383265"
+        backgroundColor: "var(--seleccion-fondo)"
     },
     ".cm-panels": {
         color: "var(--texto)",
@@ -74,21 +74,41 @@ const tema = EditorView.theme({
         borderColor: "var(--borde)"
     },
     ".cm-placeholder": { color: "var(--texto-secundario)" },
+    ".cm-searchMatch": { backgroundColor: "var(--cm-busqueda-fondo)", color: "var(--texto)" },
+    ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "var(--cm-busqueda-activa)", color: "var(--texto)" },
+    ".cm-selectionMatch": { backgroundColor: "var(--cm-seleccion)" },
+    ".cm-content ::selection": { backgroundColor: "var(--cm-seleccion)" },
+    ".cm-foldPlaceholder": {
+        color: "var(--texto-secundario)",
+        backgroundColor: "var(--superficie-secundaria)",
+        borderColor: "var(--borde)"
+    },
+    ".cm-diagnostic-error": { borderLeftColor: "var(--error)" },
+    ".cm-panel.cm-search label": { color: "var(--texto)" },
+    ".cm-panel.cm-search button[name=close]": { color: "var(--texto)" },
     ".cm-diagnostic": { fontFamily: "var(--fuente)", fontSize: "12px" },
     "@media (max-width: 560px)": {
         ".cm-scroller": { fontSize: "12px" }
     }
-}, { dark: true });
+};
+const temas = {
+    claro: EditorView.theme(reglasTema, { dark: false }),
+    oscuro: EditorView.theme(reglasTema, { dark: true })
+};
+
+function temaActual() {
+    return document.documentElement.dataset.tema === "claro" ? "claro" : "oscuro";
+}
 
 const colores = HighlightStyle.define([
-    { tag: [tags.keyword, tags.definitionKeyword, tags.controlKeyword], color: "#b5a7ff", fontWeight: "600" },
-    { tag: [tags.name, tags.variableName, tags.propertyName], color: "#d1dcef" },
-    { tag: [tags.string, tags.special(tags.string)], color: "#b3e39d" },
-    { tag: [tags.number, tags.bool, tags.null], color: "#ffc28a" },
-    { tag: [tags.function(tags.variableName), tags.standard(tags.name)], color: "#87c9ff" },
-    { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "#8998af", fontStyle: "italic" },
-    { tag: [tags.operator, tags.punctuation, tags.separator], color: "#9bb6d5" },
-    { tag: tags.typeName, color: "#63dbb6" }
+    { tag: [tags.keyword, tags.definitionKeyword, tags.controlKeyword], color: "var(--cm-palabra)", fontWeight: "600" },
+    { tag: [tags.name, tags.variableName, tags.propertyName], color: "var(--cm-identificador)" },
+    { tag: [tags.string, tags.special(tags.string)], color: "var(--cm-cadena)" },
+    { tag: [tags.number, tags.bool, tags.null], color: "var(--cm-numero)" },
+    { tag: [tags.function(tags.variableName), tags.standard(tags.name)], color: "var(--cm-funcion)" },
+    { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "var(--cm-comentario)", fontStyle: "italic" },
+    { tag: [tags.operator, tags.punctuation, tags.separator], color: "var(--cm-operador)" },
+    { tag: tags.typeName, color: "var(--cm-tipo)" }
 ]);
 
 // CodeMirror usa posiciones UTF-16. SQLGlot informa columnas en caracteres Unicode.
@@ -111,6 +131,8 @@ function posicionError(doc, ubicacion) {
 function crear(textarea, montaje, dialecto, analizar) {
     const compartimentoLenguaje = new Compartment();
     const compartimentoLectura = new Compartment();
+    const compartimentoTema = new Compartment();
+    let apariencia = temaActual();
 
     // La edición nunca supera el límite que el textarea ya aplicaba.
     const limite = textarea.maxLength;
@@ -146,7 +168,7 @@ function crear(textarea, montaje, dialecto, analizar) {
                 placeholder("Escribe o pega una consulta SELECT…"),
                 compartimentoLenguaje.of(lenguaje(dialecto)),
                 compartimentoLectura.of(opcionesLectura(false)),
-                tema,
+                compartimentoTema.of(temas[apariencia]),
                 syntaxHighlighting(colores),
                 lintGutter(),
                 filtroLongitud,
@@ -170,6 +192,14 @@ function crear(textarea, montaje, dialecto, analizar) {
         montaje.hidden = true;
         throw error;
     }
+
+    // Cambia solo las extensiones visuales: no recrea la vista, el documento ni el historial.
+    document.addEventListener("inspector:tema", () => {
+        const nuevo = temaActual();
+        if (nuevo === apariencia) return;
+        apariencia = nuevo;
+        vista.dispatch({ effects: compartimentoTema.reconfigure(temas[apariencia]) });
+    });
 
     textarea.hidden = true;
     document.getElementById("ayuda-editor").hidden = false;
