@@ -673,3 +673,56 @@ pre { min-width: 0; margin: 0; border-radius: 8px; border: 1px solid var(--borde
     .barra-lateral .enlace .icono { width: 16px; height: 16px; }
     .comparador-dialecto { width: 100%; justify-content: space-between; }
 }
+
+/* Inspector de buenas prácticas. */
+.espacio-advertencias { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+.resultados-advertencias { display: flex; flex: 1 1 0; min-height: 0; min-width: 0; flex-direction: column; }
+.filtros-advertencias { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; padding: 14px 14px 9px; }
+.filtro-advertencia { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 1px solid var(--borde); background: var(--editor); border-radius: 8px; padding: 10px 11px; color: var(--texto); min-width: 0; }
+.filtro-advertencia span { color: var(--texto-secundario); font-size: 11px; }
+.filtro-advertencia strong { font: 650 23px var(--mono); }
+.filtro-advertencia[aria-pressed="true"] { border-color: var(--primario); background: #222842; box-shadow: inset 0 -2px 0 var(--primario); }
+.filtro-advertencia:hover { border-color: var(--primario); }
+.filtro-alta strong { color: var(--error); }
+.filtro-media strong { color: #efc47c; }
+.filtro-informativa strong { color: #93c8ff; }
+.resumen-revision { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 15px 12px; color: var(--texto-secundario); font-size: 11px; }
+.resumen-revision > span:first-child { color: var(--texto); font-weight: 600; }
+.lista-advertencias { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+.tarjeta-advertencia { flex: 0 0 auto; border: 1px solid var(--borde); border-radius: 8px; background: var(--editor); border-left: 3px solid #6fa7dd; overflow: hidden; }
+.advertencia-alta { border-left-color: #e58b98; }
+.advertencia-media { border-left-color: #d6aa60; }
+.cabecera-advertencia { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 13px; cursor: pointer; list-style: none; }
+.cabecera-advertencia::-webkit-details-marker { display: none; }
+.cabecera-advertencia::after { content: "+"; color: var(--primario); font: 16px var(--mono); flex: 0 0 auto; }
+.tarjeta-advertencia[open] .cabecera-advertencia::after { content: "−"; }
+.cabecera-advertencia:hover { background: #182031; }
+.identificador-advertencia { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.codigo-regla, .referencia-advertencia { color: var(--texto-secundario); font: 10px var(--mono); overflow-wrap: anywhere; }
+.titulo-advertencia { font-size: 13px; font-weight: 650; color: var(--texto); }
+.nivel-advertencia { padding: 4px 7px; border-radius: 5px; font-size: 10px; flex: 0 0 auto; border: 1px solid transparent; }
+.nivel-alta { color: #ffb7bf; background: #381e29; border-color: #794252; }
+.nivel-media { color: #f0c983; background: #3b3022; border-color: #675139; }
+.nivel-informativa { color: #a7d1ff; background: #1c3046; border-color: #364f6e; }
+.contenido-advertencia { padding: 0 13px 13px; }
+.etiqueta-fragmento { color: var(--texto-secundario); font-size: 10px; display: block; margin: 3px 0 6px; }
+.fragmento-advertencia { white-space: pre-wrap; overflow-wrap: anywhere; color: #c9d5ff; padding: 9px 10px; font: 11.5px/1.6 var(--mono); }
+.explicacion-advertencia, .recomendacion-advertencia p { font-size: 12px; line-height: 1.65; color: var(--texto-secundario); margin: 10px 0; }
+.recomendacion-advertencia { padding: 9px 10px; border-radius: 6px; background: #1a2333; border: 1px solid var(--borde); }
+.recomendacion-advertencia strong { color: #a5b4fc; font-size: 11px; }
+.recomendacion-advertencia p { margin: 5px 0 0; color: var(--texto); }
+.nota-revision { padding: 10px 14px; margin: 0; border-top: 1px solid var(--borde); color: var(--texto-secundario); font-size: 11px; line-height: 1.5; }
+.resultados-advertencias .aviso-ast { margin: 0 14px 10px; }
+@media (max-width: 1100px) and (min-width: 901px) {
+    .filtros-advertencias { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+    .espacio-advertencias { grid-template-columns: minmax(0,1fr); height: auto; }
+    .resultados-advertencias { flex: 1 1 auto; }
+    .lista-advertencias { max-height: 650px; flex: 1 1 auto; }
+}
+@media (max-width: 560px) {
+    .barra-lateral .navegacion { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .filtros-advertencias { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .lista-advertencias { max-height: 660px; }
+}

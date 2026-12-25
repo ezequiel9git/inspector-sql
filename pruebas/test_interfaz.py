@@ -144,3 +144,25 @@ def test_pagina_comparador_y_editores():
     assert scripts.index("/static/js/editor_compartido.js") < scripts.index(
         "/static/js/comparador.js"
     )
+
+
+def test_pagina_advertencias_y_filtros():
+    with crear_aplicacion().test_client() as cliente:
+        respuesta = cliente.get("/advertencias")
+        assert respuesta.status_code == 200
+        assert cliente.get("/static/js/advertencias.js").status_code == 200
+    lector = LectorHTML()
+    lector.feed(respuesta.get_data(as_text=True))
+    elementos = lector.elementos
+    ids = [attrs["id"] for _, attrs in elementos if "id" in attrs]
+    assert len(ids) == len(set(ids))
+    por_id = {attrs["id"]: (tag, attrs) for tag, attrs in elementos if "id" in attrs}
+    assert por_id["consulta"][0] == "textarea"
+    assert "hidden" in por_id["editor-codemirror"][1]
+    assert "hidden" in por_id["resultados-advertencias"][1]
+    activos = [attrs for _, attrs in elementos if attrs.get("aria-current") == "page"]
+    assert len(activos) == 1
+    assert activos[0]["href"] == "/advertencias"
+    filtros = [attrs for tag, attrs in elementos if tag == "button" and "data-nivel" in attrs]
+    assert {f["data-nivel"] for f in filtros} == {"todos", "alta", "media", "informativa"}
+    assert sum(f["aria-pressed"] == "true" for f in filtros) == 1

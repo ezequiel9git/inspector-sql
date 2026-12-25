@@ -25,3 +25,8 @@ def formateador():
 @rutas_paginas.get("/comparador")
 def comparador():
     return render_template("comparador.html", version=current_app.config["VERSION"])
+
+
+@rutas_paginas.get("/advertencias")
+def advertencias():
+    return render_template("advertencias.html", version=current_app.config["VERSION"])

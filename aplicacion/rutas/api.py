@@ -1,6 +1,7 @@
 from flask import Blueprint, current_app, jsonify, request
 from sqlglot.errors import ParseError, SqlglotError
 
+from aplicacion.servicios.advertencias import inspeccionar_consulta
 from aplicacion.servicios.analizador import analizar_consulta
 from aplicacion.servicios.comparador import ErrorConsulta, comparar_consultas
 from aplicacion.servicios.formateador import formatear_consulta
@@ -146,3 +147,20 @@ def comparar():
         return _error_simple("No se pudo completar la comparación estructural.")
     except RecursionError:
         return _error_simple("Las consultas son demasiado complejas para compararlas.")
+
+
+@rutas_api.post("/advertencias")
+def advertencias():
+    """Revisa una consulta con las reglas de análisis estático."""
+    try:
+        _, consulta, dialecto = _recibir_consulta()
+        resultado = inspeccionar_consulta(consulta, dialecto)
+        return jsonify({"correcto": True, "resultado": resultado})
+    except ValueError as error:
+        return _error_simple(str(error))
+    except ParseError as error:
+        return _error_sintactico(error)
+    except SqlglotError:
+        return _error_simple(ERROR_SINTAXIS)
+    except RecursionError:
+        return _error_simple("La consulta es demasiado compleja para revisar sus advertencias.")

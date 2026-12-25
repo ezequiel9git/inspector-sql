@@ -68,10 +68,10 @@
                     <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
                     <span class="texto-navegacion">Comparador</span>
                 </a>
-                <button class="enlace deshabilitado" type="button" disabled title="Advertencias: próximamente">
+                <a class="enlace{% if request.endpoint == 'paginas.advertencias' %} activo{% endif %}" href="{{ url_for('paginas.advertencias') }}" {% if request.endpoint == 'paginas.advertencias' %}aria-current="page"{% endif %} title="Advertencias">
                     <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
                     <span class="texto-navegacion">Advertencias</span>
-                </button>
+                </a>
                 <button class="enlace deshabilitado" type="button" disabled title="Relaciones: próximamente">
                     <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
                     <span class="texto-navegacion">Relaciones</span>
