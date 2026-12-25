@@ -27,6 +27,7 @@
             <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
             <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
             <symbol id="i-arbol" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/></symbol>
+            <symbol id="i-parametros" viewBox="0 0 24 24"><path d="M9 3H7a2 2 0 0 0-2 2v3c0 2-1 4-3 4 2 0 3 2 3 4v3a2 2 0 0 0 2 2h2m6-18h2a2 2 0 0 1 2 2v3c0 2 1 4 3 4-2 0-3 2-3 4v3a2 2 0 0 1-2 2h-2M10 12h4"/></symbol>
         </defs>
     </svg>
 
@@ -75,6 +76,10 @@
                 <a class="enlace{% if request.endpoint == 'paginas.relaciones' %} activo{% endif %}" href="{{ url_for('paginas.relaciones') }}" {% if request.endpoint == 'paginas.relaciones' %}aria-current="page"{% endif %} title="Relaciones">
                     <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
                     <span class="texto-navegacion">Relaciones</span>
+                </a>
+                <a class="enlace{% if request.endpoint == 'paginas.jasperreports' %} activo{% endif %}" href="{{ url_for('paginas.jasperreports') }}" {% if request.endpoint == 'paginas.jasperreports' %}aria-current="page"{% endif %} title="JasperReports">
+                    <svg class="icono" aria-hidden="true"><use href="#i-parametros"/></svg>
+                    <span class="texto-navegacion">JasperReports</span>
                 </a>
             </nav>
 

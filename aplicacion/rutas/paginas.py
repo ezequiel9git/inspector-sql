@@ -35,3 +35,8 @@ def advertencias():
 @rutas_paginas.get("/relaciones")
 def relaciones():
     return render_template("relaciones.html", version=current_app.config["VERSION"])
+
+
+@rutas_paginas.get("/jasperreports")
+def jasperreports():
+    return render_template("jasperreports.html", version=current_app.config["VERSION"])

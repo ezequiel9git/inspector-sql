@@ -5,6 +5,7 @@ from aplicacion.servicios.advertencias import inspeccionar_consulta
 from aplicacion.servicios.analizador import analizar_consulta
 from aplicacion.servicios.comparador import ErrorConsulta, comparar_consultas
 from aplicacion.servicios.formateador import formatear_consulta
+from aplicacion.servicios.jasperreports import inspeccionar_jasperreports
 from aplicacion.servicios.relaciones import construir_relaciones
 
 rutas_api = Blueprint("api", __name__)
@@ -182,3 +183,18 @@ def relaciones():
         return _error_simple("No se pudieron identificar las relaciones de la consulta.")
     except RecursionError:
         return _error_simple("La consulta es demasiado compleja para representar sus relaciones.")
+
+
+@rutas_api.post("/jasperreports")
+def jasperreports():
+    """Identifica expresiones JasperReports y su estructura SQL representable."""
+    try:
+        _, consulta, dialecto = _recibir_consulta()
+        resultado = inspeccionar_jasperreports(consulta, dialecto)
+        return jsonify({"correcto": True, "resultado": resultado})
+    except ValueError as error:
+        return _error_simple(str(error))
+    except SqlglotError:
+        return _error_simple("No se pudo inspeccionar la consulta JasperReports.")
+    except RecursionError:
+        return _error_simple("La consulta es demasiado compleja para inspeccionarla.")

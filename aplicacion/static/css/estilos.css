@@ -780,3 +780,60 @@ pre { min-width: 0; margin: 0; border-radius: 8px; border: 1px solid var(--borde
     .visor-grafo { flex: 0 0 330px; }
     .grafo-inspector { flex: 1 1 auto; max-height: 330px; }
 }
+
+/* Inspector de parámetros JasperReports. */
+.espacio-jasper { grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr); height: max(710px, calc(100dvh - 215px)); }
+.resultados-jasper { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; min-width: 0; }
+.jasper-metricas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; padding: 14px; }
+.jasper-metrica { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--editor); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 11px; }
+.jasper-metrica > span { color: var(--texto-secundario); font-size: 11px; line-height: 1.4; }
+.jasper-metrica strong { color: var(--primario); font: 650 23px var(--mono); }
+.jasper-metrica:nth-child(2) strong { color: var(--acento); }
+.jasper-metrica:nth-child(3) strong { color: #efc47c; }
+.jasper-metrica:nth-child(4) strong { color: #a7d1ff; }
+.jasper-estado { margin: 0 14px 12px; background: #19332e; border: 1px solid #356756; color: #a3ead2; padding: 12px; border-radius: 8px; overflow-wrap: anywhere; }
+.jasper-estado strong { font-size: 13px; }
+.jasper-estado p { color: var(--texto); font-size: 12px; line-height: 1.55; margin: 5px 0 0; }
+.jasper-estado[data-resultado="orientativo"], .jasper-estado[data-resultado="bloqueado"] { background: #322a20; border-color: #725b36; color: #f0c983; }
+.jasper-estado[data-resultado="error"] { background: #351f2b; border-color: #794252; color: var(--error); }
+.jasper-pestanas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.jasper-pestanas .pestana { font-size: 12px; padding-inline: 5px; white-space: normal; }
+.jasper-vistas { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.vista-jasper { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 14px; }
+.jasper-cabecera-lista { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+.jasper-cabecera-lista > input { min-width: 0; flex: 1; background: var(--editor); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px; padding: 9px 10px; font: 12px var(--fuente); }
+.jasper-cabecera-lista input:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+#jr-resumen-parametros { color: var(--texto-secundario); font-size: 11px; }
+.jasper-lista { display: flex; flex-direction: column; gap: 8px; }
+.jasper-tarjeta { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: var(--editor); border: 1px solid var(--borde); padding: 12px; border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+.jasper-cuerpo { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.jasper-nombre { font: 650 13px var(--mono); color: var(--texto); }
+.jasper-meta { color: var(--texto-secundario); font: 11px/1.5 var(--mono); overflow-wrap: anywhere; }
+.jasper-tipos { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.jasper-insignia { flex: 0 0 auto; border-radius: 5px; padding: 4px 7px; border: 1px solid #3d7365; color: #8aebcb; background: #183732; font: 11px var(--mono); }
+.jasper-insignia.tipo-dinamico { color: #efc47c; border-color: #725b36; background: #382c20; }
+.jasper-insignia.tipo-condicion { color: #a7d1ff; border-color: #3a5781; background: #1c3046; }
+.jasper-detalle-aparicion { flex-direction: column; align-items: stretch; gap: 5px; }
+.jasper-detalle-aparicion .jasper-cabecera-lista { margin: 0; }
+.jasper-expresion { color: var(--primario); white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 var(--mono); }
+.jasper-diagnostico { border: 1px solid var(--borde); border-left: 3px solid #6fa7dd; background: var(--editor); border-radius: 8px; padding: 11px 12px; }
+.jasper-diagnostico .jasper-cabecera-lista { margin: 0; color: #a7d1ff; }
+.jasper-diagnostico.diagnostico-aviso { border-left-color: #d6aa60; }
+.jasper-diagnostico.diagnostico-aviso strong { color: #efc47c; }
+.jasper-diagnostico.diagnostico-error { border-left-color: #e58b98; }
+.jasper-diagnostico.diagnostico-error strong { color: var(--error); }
+.jasper-diagnostico p, .jasper-ayuda { margin: 7px 0 0; color: var(--texto-secundario); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.jasper-sql { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 var(--mono); color: #c9d5ff; padding: 12px; background: var(--editor); border: 1px solid var(--borde); border-radius: 8px; max-height: 300px; overflow: auto; }
+.jasper-subtitulo { font-size: 12px; margin: 16px 0 8px; }
+.jasper-fila { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 9px 10px; border: 1px solid var(--borde); border-radius: 6px; background: var(--editor); color: var(--texto-secundario); font-size: 12px; overflow-wrap: anywhere; }
+.jasper-fila code { font: 12px var(--mono); color: var(--primario); }
+@media (max-width: 1170px) and (min-width: 901px) { .jasper-metricas { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 900px) {
+    .espacio-jasper { grid-template-columns: minmax(0,1fr); height: auto; }
+    .resultados-jasper, .jasper-vistas { flex: 1 1 auto; }
+    .vista-jasper { flex: 1 1 auto; min-height: 220px; max-height: 620px; }
+}
+@media (max-width: 560px) {
+    .jasper-metricas { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .jasper-pestanas .pestana { font-size: 10px; }
+}
