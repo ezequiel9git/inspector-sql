@@ -6,6 +6,7 @@ from sqlglot import exp
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.scope import Scope, traverse_scope
 
+from aplicacion.internacionalizacion import traducir
 from aplicacion.servicios.consultas import interpretar_consulta
 
 MAX_BLOQUES = 80
@@ -41,15 +42,17 @@ def _etiqueta_bloque(ambito, original):
     if isinstance(padre, exp.CTE):
         return f"CTE: {padre.alias_or_name}"
     if isinstance(padre, exp.Subquery) and padre.alias:
-        return f"Subconsulta: {padre.alias}"
-    return {
-        "ROOT": "Consulta principal",
-        "CTE": "CTE",
-        "DERIVED_TABLE": "Fuente derivada",
-        "SUBQUERY": "Subconsulta",
-        "SET_OPERATION": "Rama de operación de conjunto",
-        "UDTF": "Fuente tabular",
-    }.get(ambito.scope_type.name, "Bloque de consulta")
+        return traducir("Subconsulta: {alias}", alias=padre.alias)
+    return traducir(
+        {
+            "ROOT": "Consulta principal",
+            "CTE": "CTE",
+            "DERIVED_TABLE": "Fuente derivada",
+            "SUBQUERY": "Subconsulta",
+            "SET_OPERATION": "Rama de operación de conjunto",
+            "UDTF": "Fuente tabular",
+        }.get(ambito.scope_type.name, "Bloque de consulta")
+    )
 
 
 def _construir_bloque(ambito, numero, ids, original, dialecto):
@@ -82,7 +85,9 @@ def _construir_bloque(ambito, numero, ids, original, dialecto):
         if len(bloque["sin_resolver"]) >= MAX_VINCULOS:
             bloque["truncado"] = True
         else:
-            bloque["sin_resolver"].append({"tipo": tipo, "condicion": condicion, "motivo": motivo})
+            bloque["sin_resolver"].append(
+                {"tipo": traducir(tipo), "condicion": condicion, "motivo": traducir(motivo)}
+            )
 
     def conectar(a, b, tipo, clausula, condicion, nota="", sintactico=False):
         nonlocal contador
@@ -102,10 +107,10 @@ def _construir_bloque(ambito, numero, ids, original, dialecto):
             }
             pares[par] = arista
         vinculo = {
-            "tipo": tipo,
+            "tipo": traducir(tipo),
             "clausula": clausula,
             "condicion": condicion,
-            "nota": nota,
+            "nota": traducir(nota),
             "sintactico": sintactico,
         }
         if vinculo not in arista["vinculos"]:

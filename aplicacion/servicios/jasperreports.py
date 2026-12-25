@@ -8,6 +8,7 @@ import sqlglot
 from sqlglot import Dialect, exp
 from sqlglot.errors import SqlglotError
 
+from aplicacion.internacionalizacion import traducir
 from aplicacion.servicios.analizador import analizar_consulta
 from aplicacion.servicios.consultas import interpretar_consulta
 
@@ -36,7 +37,12 @@ def _ubicacion(sql, indice):
 def _marcas(sql):
     coincidencias = list(_MARCA.finditer(sql))
     if len(coincidencias) > _MAX_MARCAS:
-        raise ValueError(f"Se admiten hasta {_MAX_MARCAS} expresiones JasperReports por consulta.")
+        raise ValueError(
+            traducir(
+                "Se admiten hasta {maximo} expresiones JasperReports por consulta.",
+                maximo=_MAX_MARCAS,
+            )
+        )
     resultado = []
     for i, marca in enumerate(coincidencias):
         limite = coincidencias[i + 1].start() if i + 1 < len(coincidencias) else len(sql)
@@ -250,7 +256,7 @@ def inspeccionar_jasperreports(consulta: str, dialecto: str) -> dict:
             {
                 "codigo": codigo,
                 "nivel": nivel,
-                "mensaje": mensaje,
+                "mensaje": traducir(mensaje),
                 "ubicacion": marca["ubicacion"] if marca else None,
             }
         )

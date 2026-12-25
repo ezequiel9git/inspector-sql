@@ -50,14 +50,14 @@ function limpiarMensaje() {
 
 function estadisticas(texto) {
     const lineas = texto.split("\n").length;
-    return `${lineas} ${lineas === 1 ? "línea" : "líneas"} · ${Array.from(texto).length} caracteres`;
+    return estadisticasSQL(lineas, Array.from(texto).length);
 }
 
 function invalidarResultado() {
     document.getElementById("editor-estadisticas").textContent = estadisticas(consulta.value);
     limpiarMensaje();
-    actualizarEstado("pendiente", "Pendiente");
-    mostrarEstadoVacio("Consulta pendiente de formato", "Pulsa Formatear consulta para actualizar el resultado.");
+    actualizarEstado("pendiente", t("Pendiente"));
+    mostrarEstadoVacio(t("Consulta pendiente de formato"), t("Pulsa Formatear consulta para actualizar el resultado."));
 }
 
 function cambiarDialectos() {
@@ -71,7 +71,7 @@ function carga(activa) {
         control.disabled = activa;
     }
     editor.establecerSoloLectura(activa);
-    document.getElementById("texto-btn-formatear").textContent = activa ? "Formateando…" : "Formatear consulta";
+    document.getElementById("texto-btn-formatear").textContent = activa ? t("Formateando…") : t("Formatear consulta");
 }
 
 function mostrarResultado(datos) {
@@ -86,11 +86,11 @@ function mostrarResultado(datos) {
     editorResultado.establecerTexto(datos.consulta_formateada);
 
     document.getElementById("resultado-estadisticas").textContent = estadisticas(datos.consulta_formateada);
-    document.getElementById("cambio-lineas").textContent = `${datos.lineas_original} → ${datos.lineas_resultado} líneas`;
-    document.getElementById("verificacion-formato").textContent = datos.cambios ? "Estructura verificada" : "Sin cambios necesarios";
+    document.getElementById("cambio-lineas").textContent = t("{a} → {b} líneas", {a: datos.lineas_original, b: datos.lineas_resultado});
+    document.getElementById("verificacion-formato").textContent = datos.cambios ? t("Estructura verificada") : t("Sin cambios necesarios");
     botonCopiar.disabled = false;
     botonDescargar.disabled = false;
-    actualizarEstado("correcto", datos.cambios ? "Formateada" : "Sin cambios");
+    actualizarEstado("correcto", datos.cambios ? t("Formateada") : t("Sin cambios"));
 }
 
 async function formatearConsulta() {
@@ -99,17 +99,17 @@ async function formatearConsulta() {
 
     if (!consulta.value.trim()) {
         invalidarResultado();
-        mostrarMensaje("Introduce una consulta SQL antes de formatear.", true);
+        mostrarMensaje(t("Introduce una consulta SQL antes de formatear."), true);
         editor.enfocar();
         return;
     }
 
     carga(true);
-    actualizarEstado("cargando", "Formateando…");
-    mostrarEstadoVacio("Formateando consulta", "Comprobando los tokens y la estructura SQL…");
+    actualizarEstado("cargando", t("Formateando…"));
+    mostrarEstadoVacio(t("Formateando consulta"), t("Comprobando los tokens y la estructura SQL…"));
 
     try {
-        const respuesta = await fetch("/api/formatear", {
+        const respuesta = await peticionSQL("/api/formatear", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -123,20 +123,20 @@ async function formatearConsulta() {
             })
         });
         if (!respuesta.headers.get("content-type")?.includes("application/json")) {
-            throw new Error(`El servidor devolvió un error HTTP ${respuesta.status}.`);
+            throw new Error(errorHTTP(respuesta.status));
         }
         const datos = await respuesta.json();
         if (!respuesta.ok || !datos.correcto) {
-            const error = new Error(datos.error || "No se pudo formatear la consulta.");
+            const error = new Error(datos.error || t("No se pudo formatear la consulta."));
             error.ubicacion = datos.ubicacion;
             throw error;
         }
         mostrarResultado(datos.resultado);
     } catch (error) {
-        actualizarEstado("error", "Error de formato");
-        mostrarEstadoVacio("No se pudo formatear", "Revisa la consulta y el mensaje del editor.");
+        actualizarEstado("error", t("Error de formato"));
+        mostrarEstadoVacio(t("No se pudo formatear"), t("Revisa la consulta y el mensaje del editor."));
         const ubicacion = error.ubicacion;
-        const texto = ubicacion ? `${error.message} Línea ${ubicacion.linea}, columna ${ubicacion.columna}.` : error.message;
+        const texto = mensajeUbicado(error.message, ubicacion);
         mostrarMensaje(texto, true);
         editor.mostrarDiagnostico(ubicacion, texto);
     } finally {
@@ -145,7 +145,7 @@ async function formatearConsulta() {
 }
 
 consulta.addEventListener("input", invalidarResultado);
-consulta.addEventListener("editor-limite", () => mostrarMensaje("La consulta no puede superar los 50.000 caracteres.", true));
+consulta.addEventListener("editor-limite", () => mostrarMensaje(t("La consulta no puede superar los 50.000 caracteres."), true));
 consulta.addEventListener("keydown", evento => {
     if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
         evento.preventDefault();
@@ -170,9 +170,9 @@ botonLimpiar.addEventListener("click", () => {
 botonCopiar.addEventListener("click", async () => {
     try {
         await navigator.clipboard.writeText(salida.value);
-        estadoCopia.textContent = "SQL copiado al portapapeles.";
+        estadoCopia.textContent = t("SQL copiado al portapapeles.");
     } catch {
-        estadoCopia.textContent = "Selecciona el resultado y pulsa Ctrl+C.";
+        estadoCopia.textContent = t("Selecciona el resultado y pulsa Ctrl+C.");
         editorResultado?.enfocar();
     }
 });
@@ -187,7 +187,7 @@ botonDescargar.addEventListener("click", () => {
     enlace.click();
     enlace.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    estadoCopia.textContent = "Archivo SQL preparado.";
+    estadoCopia.textContent = t("Archivo SQL preparado.");
 });
 
 document.getElementById("editor-estadisticas").textContent = estadisticas(consulta.value);

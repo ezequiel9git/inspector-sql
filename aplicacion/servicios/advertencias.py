@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
+from aplicacion.internacionalizacion import traducir
 from aplicacion.servicios.consultas import interpretar_consulta
 
 MAX_BLOQUES = 150
@@ -393,11 +394,11 @@ def inspeccionar_consulta(consulta: str, dialecto: str) -> dict:
         hallazgos.append(
             {
                 "codigo": codigo,
-                "titulo": regla.titulo,
+                "titulo": traducir(regla.titulo),
                 "nivel": nivel,
-                "categoria": regla.categoria,
-                "explicacion": regla.explicacion,
-                "recomendacion": regla.recomendacion,
+                "categoria": traducir(regla.categoria),
+                "explicacion": traducir(regla.explicacion),
+                "recomendacion": traducir(regla.recomendacion),
                 "bloque": numero,
                 "clausula": clausula,
                 "fragmento": _fragmento(nodo, dialecto),

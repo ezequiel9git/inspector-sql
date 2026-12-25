@@ -16,7 +16,7 @@ function crearEditorSQL(textarea, montaje, dialecto, accion) {
             return editor;
         }
     } catch (error) {
-        console.warn("No se pudo inicializar el editor avanzado.", error);
+        console.warn(t("No se pudo inicializar el editor avanzado."), error);
         montaje.replaceChildren();
         montaje.hidden = true;
         textarea.hidden = false;

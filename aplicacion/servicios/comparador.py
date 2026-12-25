@@ -7,6 +7,7 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 
+from aplicacion.internacionalizacion import traducir
 from aplicacion.servicios.consultas import interpretar_consulta
 
 MAX_LINEAS = 3000
@@ -94,7 +95,9 @@ def _comparar_texto(consulta_a, consulta_b):
         return {
             **base,
             "disponible": False,
-            "motivo": f"La vista textual admite hasta {MAX_LINEAS} líneas por consulta.",
+            "motivo": traducir(
+                "La vista textual admite hasta {maximo} líneas por consulta.", maximo=MAX_LINEAS
+            ),
             "filas": [],
         }
 
@@ -173,9 +176,9 @@ def _vista(valor, dialecto):
         try:
             texto = valor.sql(dialect=dialecto, comments=False)
         except SqlglotError:
-            texto = f"[{type(valor).__name__}: vista SQL no disponible]"
+            texto = traducir("[{tipo}: vista SQL no disponible]", tipo=type(valor).__name__)
     elif isinstance(valor, bool):
-        texto = "Sí" if valor else "No"
+        texto = traducir("Sí") if valor else "No"
     else:
         texto = str(valor)
     return texto if len(texto) <= MAX_VISTA else texto[:MAX_VISTA] + "…"
@@ -191,7 +194,8 @@ def _comparar_estructura(arbol_a, arbol_b, dialecto):
     mismo_ast = a == b
     bloques_a, bloques_b = _bloques(a), _bloques(b)
     categorias = {
-        clave: {"clave": clave, "nombre": nombre, "cambios": []} for clave, nombre, _ in CATEGORIAS
+        clave: {"clave": clave, "nombre": traducir(nombre), "cambios": []}
+        for clave, nombre, _ in CATEGORIAS
     }
     base = {"mismo_ast": mismo_ast, "bloques_a": len(bloques_a), "bloques_b": len(bloques_b)}
     if mismo_ast:
@@ -209,7 +213,7 @@ def _comparar_estructura(arbol_a, arbol_b, dialecto):
         categorias[categoria]["cambios"].append(
             {
                 "bloque": numero,
-                "clausula": etiqueta,
+                "clausula": traducir(etiqueta),
                 "tipo": "agregada"
                 if antes is None
                 else "eliminada"

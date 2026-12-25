@@ -7,6 +7,39 @@ import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/lang
 import { tags } from "@lezer/highlight";
 import { lintGutter, setDiagnostics } from "@codemirror/lint";
 
+// Frases oficiales de CodeMirror: inglés nativo, español cuando procede.
+const frasesEspanol = {
+    "Find": "Buscar",
+    "Replace": "Reemplazar",
+    "next": "siguiente",
+    "previous": "anterior",
+    "all": "todos",
+    "match case": "mayús./minús.",
+    "regexp": "exp. regular",
+    "by word": "palabra completa",
+    "replace": "reemplazar",
+    "replace all": "reemplazar todo",
+    "close": "cerrar",
+    "Go to line": "Ir a línea",
+    "go": "ir",
+    "replaced match on line $": "coincidencia reemplazada en línea $",
+    "replaced $ matches": "$ coincidencias reemplazadas",
+    "current match": "coincidencia actual",
+    "on line": "en línea",
+    "Completions": "Sugerencias",
+    "Control character": "Carácter de control",
+    "Diagnostics": "Diagnósticos",
+    "No diagnostics": "Sin diagnósticos",
+    "Folded lines": "Líneas plegadas",
+    "Unfolded lines": "Líneas desplegadas",
+    "to": "a",
+    "folded code": "código plegado",
+    "unfold": "desplegar",
+    "Fold line": "Plegar línea",
+    "Unfold line": "Desplegar línea",
+    "Selection deleted": "Selección eliminada"
+};
+
 const dialectos = {
     oracle: PLSQL,
     postgres: PostgreSQL,
@@ -165,7 +198,9 @@ function crear(textarea, montaje, dialecto, analizar) {
                 ])),
                 indentUnit.of("    "),
                 EditorState.tabSize.of(4),
-                placeholder("Escribe o pega una consulta SELECT…"),
+                EditorState.phrases.of(document.documentElement.lang === "es" ? frasesEspanol : {}),
+                placeholder(textarea.placeholder || (document.documentElement.lang === "en"
+                    ? "Type or paste a SELECT query…" : "Escribe o pega una consulta SELECT…")),
                 compartimentoLenguaje.of(lenguaje(dialecto)),
                 compartimentoLectura.of(opcionesLectura(false)),
                 compartimentoTema.of(temas[apariencia]),
@@ -173,7 +208,7 @@ function crear(textarea, montaje, dialecto, analizar) {
                 lintGutter(),
                 filtroLongitud,
                 EditorView.contentAttributes.of({
-                    "aria-label": "Consulta SQL",
+                    "aria-label": textarea.getAttribute("aria-label") || (document.documentElement.lang === "en" ? "SQL query" : "Consulta SQL"),
                     "aria-describedby": "ayuda-editor",
                     spellcheck: "false",
                     autocapitalize: "off",

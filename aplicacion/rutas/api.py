@@ -1,6 +1,7 @@
 from flask import Blueprint, current_app, jsonify, request
 from sqlglot.errors import ParseError, SqlglotError
 
+from aplicacion.internacionalizacion import traducir
 from aplicacion.servicios.advertencias import inspeccionar_consulta
 from aplicacion.servicios.analizador import analizar_consulta
 from aplicacion.servicios.comparador import ErrorConsulta, comparar_consultas
@@ -68,12 +69,12 @@ def _error_sintactico(error, **extra):
         }
 
     return jsonify(
-        {"correcto": False, "error": ERROR_SINTAXIS, "ubicacion": ubicacion, **extra}
+        {"correcto": False, "error": traducir(ERROR_SINTAXIS), "ubicacion": ubicacion, **extra}
     ), 400
 
 
 def _error_simple(mensaje, **extra):
-    return jsonify({"correcto": False, "error": mensaje, **extra}), 400
+    return jsonify({"correcto": False, "error": traducir(mensaje), **extra}), 400
 
 
 @rutas_api.post("/analizar")
@@ -82,6 +83,16 @@ def analizar():
     try:
         _, consulta, dialecto = _recibir_consulta()
         resultado = analizar_consulta(consulta, dialecto)
+        # Solo etiquetas de presentación: no se traducen nombres, alias ni SQL.
+        for grupo, campo in (
+            ("fuentes", "tipo"),
+            ("uniones", "tipo"),
+            ("columnas", "referencia_exterior"),
+            ("funciones", "tipo"),
+            ("parametros", "tipo"),
+        ):
+            for registro in resultado["detalle"][grupo]:
+                registro[campo] = traducir(registro[campo])
         return jsonify({"correcto": True, "resultado": resultado})
     except ValueError as error:
         return _error_simple(str(error))

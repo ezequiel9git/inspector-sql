@@ -5,7 +5,7 @@
 <div class="encabezado-pagina">
     <div>
         <h1>JasperReports</h1>
-        <p>Inspecciona parámetros de informes y la estructura SQL sin ejecutar JasperReports.</p>
+        <p>{{ t("Inspecciona parámetros de informes y la estructura SQL sin ejecutar JasperReports.") }}</p>
     </div>
 </div>
 
@@ -14,10 +14,10 @@
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
-                <h2 id="titulo-editor">Editor JasperReports</h2>
+                <h2 id="titulo-editor">{{ t("Editor JasperReports") }}</h2>
             </div>
             <div class="selector-dialecto">
-                <label for="dialecto">Dialecto</label>
+                <label for="dialecto">{{ t("Dialecto") }}</label>
                 <select id="dialecto">
                     <option value="oracle">Oracle</option>
                     <option value="postgres">PostgreSQL</option>
@@ -29,12 +29,12 @@
         </div>
         <div class="editor-barra">
             <span><span class="punto-archivo"></span> consulta.jr.sql</span>
-            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+            <span id="editor-estadisticas">{{ t("0 líneas · 0 caracteres") }}</span>
         </div>
-        <label class="solo-lectores" for="consulta">Consulta JasperReports</label>
+        <label class="solo-lectores" for="consulta">{{ t("Consulta JasperReports") }}</label>
         <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
-            aria-label="Consulta JasperReports" autocomplete="off"
-            placeholder="Escribe o pega una consulta SELECT...">SELECT
+            aria-label="{{ t("Consulta JasperReports") }}" autocomplete="off"
+            placeholder="{{ t("Escribe o pega una consulta SELECT...") }}">SELECT
     c.c_codigo,
     c.d_denominacion,
     COUNT(m.x_matricula) AS matriculas
@@ -49,23 +49,23 @@ ORDER BY c.d_denominacion;</textarea>
         <div id="editor-codemirror" class="editor-codemirror" hidden></div>
 
         <p id="ayuda-editor" class="ayuda-editor" hidden>
-            <span>Ctrl + Espacio: autocompletar</span>
-            <span>Ctrl + F: buscar</span>
-            <span>Esc, después Tab: salir del editor</span>
+            <span>{{ t("Ctrl + Espacio: autocompletar") }}</span>
+            <span>{{ t("Ctrl + F: buscar") }}</span>
+            <span>{{ t("Esc, después Tab: salir del editor") }}</span>
         </p>
 
         <div class="acciones">
             <button id="btn-inspeccionar" class="boton primario" type="button">
                 <svg class="icono" aria-hidden="true"><use href="#i-parametros"/></svg>
-                <span id="texto-btn-inspeccionar">Inspeccionar consulta</span>
+                <span id="texto-btn-inspeccionar">{{ t("Inspeccionar consulta") }}</span>
                 <kbd>Ctrl ↵</kbd>
             </button>
             <div class="acciones-secundarias">
                 <button id="btn-ejemplo" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> {{ t("Ejemplo") }}
                 </button>
                 <button id="btn-limpiar" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> {{ t("Limpiar") }}
                 </button>
             </div>
         </div>
@@ -77,10 +77,10 @@ ORDER BY c.d_denominacion;</textarea>
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-parametros"/></svg>
-                <h2 id="titulo-resultados">Inspección de parámetros</h2>
+                <h2 id="titulo-resultados">{{ t("Inspección de parámetros") }}</h2>
             </div>
             <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
-                <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+                <span class="punto-estado"></span><span id="texto-estado" role="status">{{ t("Pendiente") }}</span>
             </span>
         </div>
         <div id="estado-vacio" class="estado-vacio">
@@ -90,31 +90,31 @@ ORDER BY c.d_denominacion;</textarea>
                     <path d="M47 29h-6c-4 0-5 3-5 7v3c0 3-2 6-5 6 3 0 5 3 5 6v3c0 4 1 7 5 7h6m26-32h6c4 0 5 3 5 7v3c0 3 2 6 5 6-3 0-5 3-5 6v3c0 4-1 7-5 7h-6M55 45h10" class="trazo-vacio" fill="none" stroke-width="2.5" stroke-linecap="round"/>
                 </svg>
             </div>
-            <h3 id="titulo-vacio">Inspecciona una consulta de informe</h3>
-            <p id="texto-vacio">Identifica parámetros de valor, fragmentos dinámicos y condiciones JasperReports.</p>
+            <h3 id="titulo-vacio">{{ t("Inspecciona una consulta de informe") }}</h3>
+            <p id="texto-vacio">{{ t("Identifica parámetros de valor, fragmentos dinámicos y condiciones JasperReports.") }}</p>
         </div>
         <div id="resultados-jasper" class="resultados-jasper" hidden>
             <div class="jasper-metricas">
-                <div class="jasper-metrica"><span>Parámetros únicos</span><strong id="jr-total">0</strong></div>
-                <div class="jasper-metrica"><span><code>$P</code> · Valores</span><strong id="jr-valores">0</strong></div>
-                <div class="jasper-metrica"><span><code>$P!</code> · Dinámicos</span><strong id="jr-dinamicos">0</strong></div>
-                <div class="jasper-metrica"><span><code>$X</code> · Condiciones</span><strong id="jr-condiciones">0</strong></div>
+                <div class="jasper-metrica"><span>{{ t("Parámetros únicos") }}</span><strong id="jr-total">0</strong></div>
+                <div class="jasper-metrica"><span><code>$P</code> {{ t("· Valores") }}</span><strong id="jr-valores">0</strong></div>
+                <div class="jasper-metrica"><span><code>$P!</code> {{ t("· Dinámicos") }}</span><strong id="jr-dinamicos">0</strong></div>
+                <div class="jasper-metrica"><span><code>$X</code> {{ t("· Condiciones") }}</span><strong id="jr-condiciones">0</strong></div>
             </div>
             <div id="jr-estado" class="jasper-estado" data-resultado="interpretado">
                 <strong id="jr-estado-titulo"></strong>
                 <p id="jr-estado-texto"></p>
             </div>
-            <div class="pestanas jasper-pestanas" role="tablist" aria-label="Resultados JasperReports">
-                <button class="pestana" id="tab-parametros" type="button" role="tab" aria-selected="true" aria-controls="panel-parametros">Parámetros</button>
-                <button class="pestana" id="tab-apariciones" type="button" role="tab" aria-selected="false" aria-controls="panel-apariciones" tabindex="-1">Apariciones</button>
-                <button class="pestana" id="tab-diagnostico" type="button" role="tab" aria-selected="false" aria-controls="panel-diagnostico" tabindex="-1">Diagnóstico</button>
-                <button class="pestana" id="tab-referencia" type="button" role="tab" aria-selected="false" aria-controls="panel-referencia" tabindex="-1">SQL de referencia</button>
+            <div class="pestanas jasper-pestanas" role="tablist" aria-label="{{ t("Resultados JasperReports") }}">
+                <button class="pestana" id="tab-parametros" type="button" role="tab" aria-selected="true" aria-controls="panel-parametros">{{ t("Parámetros") }}</button>
+                <button class="pestana" id="tab-apariciones" type="button" role="tab" aria-selected="false" aria-controls="panel-apariciones" tabindex="-1">{{ t("Apariciones") }}</button>
+                <button class="pestana" id="tab-diagnostico" type="button" role="tab" aria-selected="false" aria-controls="panel-diagnostico" tabindex="-1">{{ t("Diagnóstico") }}</button>
+                <button class="pestana" id="tab-referencia" type="button" role="tab" aria-selected="false" aria-controls="panel-referencia" tabindex="-1">{{ t("SQL de referencia") }}</button>
             </div>
             <div class="jasper-vistas">
                 <section id="panel-parametros" class="vista-jasper" role="tabpanel" aria-labelledby="tab-parametros" tabindex="0">
                     <div class="jasper-cabecera-lista">
-                        <label for="filtro-parametros" class="solo-lectores">Filtrar por nombre</label>
-                        <input type="search" id="filtro-parametros" placeholder="Filtrar por nombre…">
+                        <label for="filtro-parametros" class="solo-lectores">{{ t("Filtrar por nombre") }}</label>
+                        <input type="search" id="filtro-parametros" placeholder="{{ t("Filtrar por nombre…") }}">
                         <span id="jr-resumen-parametros" role="status"></span>
                     </div>
                     <div id="jr-lista-parametros" class="jasper-lista"></div>
@@ -126,26 +126,26 @@ ORDER BY c.d_denominacion;</textarea>
                     <div id="jr-lista-diagnosticos" class="jasper-lista"></div>
                 </section>
                 <section id="panel-referencia" class="vista-jasper" role="tabpanel" aria-labelledby="tab-referencia" tabindex="0" hidden>
-                    <div id="jr-sin-referencia" class="sin-diferencias" hidden>No hay SQL de referencia disponible. Consulta el diagnóstico.</div>
+                    <div id="jr-sin-referencia" class="sin-diferencias" hidden>{{ t("No hay SQL de referencia disponible. Consulta el diagnóstico.") }}</div>
                     <div id="jr-con-referencia" hidden>
                         <div class="jasper-cabecera-lista">
-                            <strong>Representación simbólica — no es SQL de ejecución</strong>
+                            <strong>{{ t("Representación simbólica — no es SQL de ejecución") }}</strong>
                             <button id="jr-copiar" class="boton secundario" type="button">
-                                <svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg> Copiar
+                                <svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg> {{ t("Copiar") }}
                             </button>
                         </div>
                         <p id="jr-estado-copia" class="jasper-ayuda" role="status"></p>
                         <pre class="jasper-sql" id="jr-sql" tabindex="0"></pre>
-                        <h3 class="jasper-subtitulo">Correspondencia de marcadores</h3>
+                        <h3 class="jasper-subtitulo">{{ t("Correspondencia de marcadores") }}</h3>
                         <div id="jr-lista-marcadores" class="jasper-lista"></div>
-                        <h3 class="jasper-subtitulo">Fuentes de la representación</h3>
+                        <h3 class="jasper-subtitulo">{{ t("Fuentes de la representación") }}</h3>
                         <div id="jr-lista-fuentes" class="jasper-lista"></div>
                         <p class="jasper-ayuda" id="jr-metricas-sql"></p>
-                        <p class="jasper-ayuda">Puedes copiar esta representación al Analizador SQL para explorar su estructura. No sustituye a la consulta real del informe.</p>
+                        <p class="jasper-ayuda">{{ t("Puedes copiar esta representación al Analizador SQL para explorar su estructura. No sustituye a la consulta real del informe.") }}</p>
                     </div>
                 </section>
             </div>
-            <p class="nota-revision">No se comprueban declaraciones JRXML, valores, tipos Java ni resultados de ejecución.</p>
+            <p class="nota-revision">{{ t("No se comprueban declaraciones JRXML, valores, tipos Java ni resultados de ejecución.") }}</p>
         </div>
     </section>
 </div>

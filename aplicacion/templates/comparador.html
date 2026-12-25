@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block titulo %}Comparador SQL | Inspector SQL{% endblock %}
+{% block titulo %}{{ t("Comparador SQL | Inspector SQL") }}{% endblock %}
 
 {% block contenido %}
 <div class="encabezado-pagina">
     <div>
-        <h1>Comparador SQL</h1>
-        <p>Identifica qué ha cambiado entre la consulta original y la revisada.</p>
+        <h1>{{ t("Comparador SQL") }}</h1>
+        <p>{{ t("Identifica qué ha cambiado entre la consulta original y la revisada.") }}</p>
     </div>
     <div class="selector-dialecto comparador-dialecto">
-        <label for="dialecto">Dialecto común</label>
+        <label for="dialecto">{{ t("Dialecto común") }}</label>
         <select id="dialecto">
             <option value="oracle">Oracle</option>
             <option value="postgres">PostgreSQL</option>
@@ -24,13 +24,13 @@
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <span class="marca-consulta marca-a">A</span>
-                <h2 id="titulo-a">Consulta original</h2>
+                <h2 id="titulo-a">{{ t("Consulta original") }}</h2>
             </div>
-            <span class="detalle-archivo" id="estadisticas-a">0 líneas</span>
+            <span class="detalle-archivo" id="estadisticas-a">{{ t("0 líneas") }}</span>
         </div>
-        <label class="solo-lectores" for="consulta-a">Consulta A, original</label>
+        <label class="solo-lectores" for="consulta-a">{{ t("Consulta A, original") }}</label>
         <textarea id="consulta-a" class="editor-sql" spellcheck="false" maxlength="50000"
-            aria-label="Consulta A, original" autocomplete="off">SELECT e.nombre,
+            aria-label="{{ t("Consulta A, original") }}" autocomplete="off">SELECT e.nombre,
        e.salario
 FROM empleados e
 WHERE e.activo = 'S'
@@ -42,13 +42,13 @@ ORDER BY e.nombre;</textarea>
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <span class="marca-consulta marca-b">B</span>
-                <h2 id="titulo-b">Consulta revisada</h2>
+                <h2 id="titulo-b">{{ t("Consulta revisada") }}</h2>
             </div>
-            <span class="detalle-archivo" id="estadisticas-b">0 líneas</span>
+            <span class="detalle-archivo" id="estadisticas-b">{{ t("0 líneas") }}</span>
         </div>
-        <label class="solo-lectores" for="consulta-b">Consulta B, revisada</label>
+        <label class="solo-lectores" for="consulta-b">{{ t("Consulta B, revisada") }}</label>
         <textarea id="consulta-b" class="editor-sql" spellcheck="false" maxlength="50000"
-            aria-label="Consulta B, revisada" autocomplete="off">SELECT e.nombre,
+            aria-label="{{ t("Consulta B, revisada") }}" autocomplete="off">SELECT e.nombre,
        e.salario,
        d.denominacion
 FROM empleados e
@@ -65,19 +65,19 @@ ORDER BY e.salario DESC;</textarea>
     <div class="comparador-accion-principal">
         <button id="btn-comparar" class="boton primario" type="button">
             <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
-            <span id="texto-btn-comparar">Comparar consultas</span><kbd>Ctrl ↵</kbd>
+            <span id="texto-btn-comparar">{{ t("Comparar consultas") }}</span><kbd>Ctrl ↵</kbd>
         </button>
-        <p id="ayuda-editor" class="ayuda-comparador" hidden>Ctrl + Espacio: autocompletar · Esc, después Tab: salir del editor</p>
+        <p id="ayuda-editor" class="ayuda-comparador" hidden>{{ t("Ctrl + Espacio: autocompletar · Esc, después Tab: salir del editor") }}</p>
     </div>
     <div class="acciones-secundarias">
         <button id="btn-intercambiar" class="boton secundario" type="button">
-            <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg> Intercambiar
+            <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg> {{ t("Intercambiar") }}
         </button>
         <button id="btn-ejemplo" class="boton secundario" type="button">
-            <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+            <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> {{ t("Ejemplo") }}
         </button>
         <button id="btn-limpiar" class="boton secundario" type="button">
-            <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+            <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> {{ t("Limpiar") }}
         </button>
     </div>
 </div>
@@ -87,15 +87,15 @@ ORDER BY e.salario DESC;</textarea>
     <div class="cabecera-panel">
         <div class="titulo-panel">
             <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
-            <h2 id="titulo-resultados">Resultado de la comparación</h2>
+            <h2 id="titulo-resultados">{{ t("Resultado de la comparación") }}</h2>
         </div>
         <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
-            <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+            <span class="punto-estado"></span><span id="texto-estado" role="status">{{ t("Pendiente") }}</span>
         </span>
     </div>
     <div id="comparacion-vacia" class="comparacion-vacia">
-        <h3 id="titulo-vacio">Dos consultas, una comparación</h3>
-        <p id="texto-vacio">Pulsa Comparar consultas para ver las diferencias.</p>
+        <h3 id="titulo-vacio">{{ t("Dos consultas, una comparación") }}</h3>
+        <p id="texto-vacio">{{ t("Pulsa Comparar consultas para ver las diferencias.") }}</p>
     </div>
     <div id="resultados-comparador" hidden>
         <div id="clasificacion" class="clasificacion-comparador" data-resultado="">
@@ -106,32 +106,32 @@ ORDER BY e.salario DESC;</textarea>
             <span id="estadisticas-bloques" class="detalle-archivo"></span>
         </div>
         <div id="metricas-textuales" class="metricas-comparacion">
-            <div class="metrica-comparacion metrica-verde"><span>Líneas añadidas</span><strong id="lineas-agregadas">0</strong></div>
-            <div class="metrica-comparacion metrica-roja"><span>Líneas eliminadas</span><strong id="lineas-eliminadas">0</strong></div>
-            <div class="metrica-comparacion metrica-ambar"><span>Líneas modificadas</span><strong id="lineas-modificadas">0</strong></div>
-            <div class="metrica-comparacion"><span>Líneas iguales</span><strong id="lineas-iguales">0</strong></div>
+            <div class="metrica-comparacion metrica-verde"><span>{{ t("Líneas añadidas") }}</span><strong id="lineas-agregadas">0</strong></div>
+            <div class="metrica-comparacion metrica-roja"><span>{{ t("Líneas eliminadas") }}</span><strong id="lineas-eliminadas">0</strong></div>
+            <div class="metrica-comparacion metrica-ambar"><span>{{ t("Líneas modificadas") }}</span><strong id="lineas-modificadas">0</strong></div>
+            <div class="metrica-comparacion"><span>{{ t("Líneas iguales") }}</span><strong id="lineas-iguales">0</strong></div>
         </div>
-        <div class="pestanas" role="tablist" aria-label="Tipo de comparación">
-            <button type="button" class="pestana" role="tab" id="tab-estructura" aria-controls="vista-estructura" aria-selected="true">Estructura <span id="total-cambios"></span></button>
-            <button type="button" class="pestana" role="tab" id="tab-texto" aria-controls="vista-texto" aria-selected="false" tabindex="-1">Diferencias de texto</button>
+        <div class="pestanas" role="tablist" aria-label="{{ t("Tipo de comparación") }}">
+            <button type="button" class="pestana" role="tab" id="tab-estructura" aria-controls="vista-estructura" aria-selected="true">{{ t("Estructura") }} <span id="total-cambios"></span></button>
+            <button type="button" class="pestana" role="tab" id="tab-texto" aria-controls="vista-texto" aria-selected="false" tabindex="-1">{{ t("Diferencias de texto") }}</button>
         </div>
         <div id="vista-estructura" class="vista-resultados vista-comparacion" role="tabpanel" aria-labelledby="tab-estructura" tabindex="0">
-            <p class="nota-comparacion">Los bloques se comparan por posición dentro del AST. Esta revisión estática no garantiza equivalencia de resultados ni rendimiento.</p>
+            <p class="nota-comparacion">{{ t("Los bloques se comparan por posición dentro del AST. Esta revisión estática no garantiza equivalencia de resultados ni rendimiento.") }}</p>
             <p id="aviso-estructura" class="aviso-ast" hidden></p>
             <div id="cambios-estructura" class="cambios-estructura"></div>
         </div>
         <div id="vista-texto" class="vista-resultados vista-comparacion" role="tabpanel" aria-labelledby="tab-texto" tabindex="0" hidden>
             <div class="barra-diferencias">
                 <div class="leyenda-diferencias">
-                    <span class="leyenda-roja">− Eliminada</span><span class="leyenda-verde">+ Añadida</span><span class="leyenda-ambar">~ Modificada</span>
+                    <span class="leyenda-roja">{{ t("− Eliminada") }}</span><span class="leyenda-verde">{{ t("+ Añadida") }}</span><span class="leyenda-ambar">{{ t("~ Modificada") }}</span>
                 </div>
-                <label for="solo-cambios"><input id="solo-cambios" type="checkbox" checked> Solo cambios</label>
+                <label for="solo-cambios"><input id="solo-cambios" type="checkbox" checked> {{ t("Solo cambios") }}</label>
             </div>
             <p id="aviso-texto" class="nota-comparacion" hidden></p>
-            <div id="contenedor-diferencias" class="contenedor-diferencias" tabindex="0" aria-label="Comparación de líneas">
+            <div id="contenedor-diferencias" class="contenedor-diferencias" tabindex="0" aria-label="{{ t("Comparación de líneas") }}">
                 <table class="tabla-diferencias">
                     <colgroup><col style="width: 42px"><col></colgroup><colgroup><col style="width: 28px"></colgroup><colgroup><col style="width: 42px"><col></colgroup>
-                    <thead><tr><th colspan="2" scope="colgroup">A · Original</th><th aria-label="Tipo de cambio"></th><th colspan="2" scope="colgroup">B · Revisada</th></tr></thead>
+                    <thead><tr><th colspan="2" scope="colgroup">{{ t("A · Original") }}</th><th aria-label="{{ t("Tipo de cambio") }}"></th><th colspan="2" scope="colgroup">{{ t("B · Revisada") }}</th></tr></thead>
                     <tbody id="filas-diferencias"></tbody>
                 </table>
             </div>

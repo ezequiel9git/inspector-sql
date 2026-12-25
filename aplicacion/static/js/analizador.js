@@ -46,7 +46,7 @@ function actualizarEstadisticas() {
     const lineas = consulta.value.split("\n").length;
     const caracteres = consulta.value.length;
     document.getElementById("editor-estadisticas").textContent =
-        `${lineas} ${lineas === 1 ? "línea" : "líneas"} · ${caracteres} caracteres`;
+        estadisticasSQL(lineas, caracteres);
 }
 
 // Cuando el SQL cambia, el resultado anterior deja de ser válido.
@@ -54,10 +54,10 @@ function invalidarResultados() {
     editor.limpiarDiagnostico();
     actualizarEstadisticas();
     ocultarMensaje();
-    actualizarEstado("pendiente", "Pendiente");
+    actualizarEstado("pendiente", t("Pendiente"));
     mostrarEstadoVacio(
-        "Consulta pendiente de análisis",
-        "Pulsa Analizar consulta para obtener los resultados actualizados."
+        t("Consulta pendiente de análisis"),
+        t("Pulsa Analizar consulta para obtener los resultados actualizados.")
     );
     document.getElementById("consulta-formateada").textContent = "";
     document.getElementById("estado-copia").textContent = "";
@@ -77,7 +77,7 @@ function rellenarTabla(identificador, registros, propiedades) {
     if (!registros.length) {
         const celda = cuerpoTabla.insertRow().insertCell();
         celda.colSpan = propiedades.length;
-        celda.textContent = "No se han identificado elementos.";
+        celda.textContent = t("No se han identificado elementos.");
         return;
     }
 
@@ -108,7 +108,7 @@ function mostrarResultados(resultado) {
     activarPestana(document.getElementById("tab-resumen"));
     estadoVacio.hidden = true;
     resultados.hidden = false;
-    actualizarEstado("correcto", "Analizada");
+    actualizarEstado("correcto", t("Analizada"));
 }
 
 function establecerEstadoCarga(cargando) {
@@ -118,7 +118,7 @@ function establecerEstadoCarga(cargando) {
     editor.establecerSoloLectura(cargando);
     dialecto.disabled = cargando;
     document.getElementById("texto-btn-analizar").textContent =
-        cargando ? "Analizando…" : "Analizar consulta";
+        cargando ? t("Analizando…") : t("Analizar consulta");
 }
 
 async function analizarConsulta() {
@@ -131,43 +131,41 @@ async function analizarConsulta() {
     const textoConsulta = consulta.value;
 
     if (!textoConsulta.trim()) {
-        actualizarEstado("pendiente", "Pendiente");
-        mostrarEstadoVacio("No hay consulta", "Escribe o pega una consulta SELECT en el editor.");
-        mostrarMensaje("Introduce una consulta SQL antes de analizar.", true);
+        actualizarEstado("pendiente", t("Pendiente"));
+        mostrarEstadoVacio(t("No hay consulta"), t("Escribe o pega una consulta SELECT en el editor."));
+        mostrarMensaje(t("Introduce una consulta SQL antes de analizar."), true);
         editor.enfocar();
         return;
     }
 
     establecerEstadoCarga(true);
-    actualizarEstado("cargando", "Analizando…");
-    mostrarEstadoVacio("Analizando consulta", "Procesando su estructura SQL…");
+    actualizarEstado("cargando", t("Analizando…"));
+    mostrarEstadoVacio(t("Analizando consulta"), t("Procesando su estructura SQL…"));
 
     try {
-        const respuesta = await fetch("/api/analizar", {
+        const respuesta = await peticionSQL("/api/analizar", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ consulta: textoConsulta, dialecto: dialecto.value })
         });
 
         if (!respuesta.headers.get("content-type")?.includes("application/json")) {
-            throw new Error(`El servidor devolvió un error HTTP ${respuesta.status}.`);
+            throw new Error(errorHTTP(respuesta.status));
         }
 
         const datos = await respuesta.json();
         if (!respuesta.ok || !datos.correcto) {
-            const error = new Error(datos.error || "No se pudo analizar la consulta.");
+            const error = new Error(datos.error || t("No se pudo analizar la consulta."));
             error.ubicacion = datos.ubicacion;
             throw error;
         }
 
         mostrarResultados(datos.resultado);
     } catch (error) {
-        actualizarEstado("error", "Error de análisis");
-        mostrarEstadoVacio("No se pudo analizar", "Revisa el mensaje de error del editor y vuelve a intentarlo.");
+        actualizarEstado("error", t("Error de análisis"));
+        mostrarEstadoVacio(t("No se pudo analizar"), t("Revisa el mensaje de error del editor y vuelve a intentarlo."));
         const ubicacion = error.ubicacion;
-        const texto = ubicacion
-            ? `${error.message} Línea ${ubicacion.linea}, columna ${ubicacion.columna}.`
-            : error.message;
+        const texto = mensajeUbicado(error.message, ubicacion);
         mostrarMensaje(texto, true);
         editor.mostrarDiagnostico(ubicacion, texto);
     } finally {
@@ -183,7 +181,7 @@ dialecto.addEventListener("change", () => {
 });
 
 consulta.addEventListener("editor-limite", () => {
-    mostrarMensaje("La consulta no puede superar los 50.000 caracteres.", true);
+    mostrarMensaje(t("La consulta no puede superar los 50.000 caracteres."), true);
 });
 
 botonEjemplo.addEventListener("click", () => {
@@ -212,9 +210,9 @@ document.getElementById("btn-copiar-sql").addEventListener("click", async () => 
     const sql = document.getElementById("consulta-formateada").textContent;
     try {
         await navigator.clipboard.writeText(sql);
-        estado.textContent = "Consulta copiada al portapapeles.";
+        estado.textContent = t("Consulta copiada al portapapeles.");
     } catch {
-        estado.textContent = "No se pudo copiar. Selecciona el texto y usa Ctrl+C.";
+        estado.textContent = t("No se pudo copiar. Selecciona el texto y usa Ctrl+C.");
     }
 });
 

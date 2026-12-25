@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block titulo %}Analizador SQL | Inspector SQL{% endblock %}
+{% block titulo %}{{ t("Analizador SQL | Inspector SQL") }}{% endblock %}
 
 {% block contenido %}
 <div class="encabezado-pagina">
     <div>
-        <h1>Analizador SQL</h1>
-        <p>Inspecciona la estructura de una consulta sin conexión a la base de datos.</p>
+        <h1>{{ t("Analizador SQL") }}</h1>
+        <p>{{ t("Inspecciona la estructura de una consulta sin conexión a la base de datos.") }}</p>
     </div>
 </div>
 
@@ -15,10 +15,10 @@
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
-                <h2 id="titulo-editor">Editor SQL</h2>
+                <h2 id="titulo-editor">{{ t("Editor SQL") }}</h2>
             </div>
             <div class="selector-dialecto">
-                <label for="dialecto">Dialecto</label>
+                <label for="dialecto">{{ t("Dialecto") }}</label>
                 <select id="dialecto">
                     <option value="oracle">Oracle</option>
                     <option value="postgres">PostgreSQL</option>
@@ -31,12 +31,12 @@
 
         <div class="editor-barra">
             <span><span class="punto-archivo"></span> consulta.sql</span>
-            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+            <span id="editor-estadisticas">{{ t("0 líneas · 0 caracteres") }}</span>
         </div>
 
-        <label class="solo-lectores" for="consulta">Consulta SQL</label>
+        <label class="solo-lectores" for="consulta">{{ t("Consulta SQL") }}</label>
         <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
-            autocomplete="off" placeholder="Escribe o pega una consulta SELECT...">WITH activos AS (
+            autocomplete="off" placeholder="{{ t("Escribe o pega una consulta SELECT...") }}">WITH activos AS (
     SELECT id, denominacion
     FROM departamentos
     WHERE activo = 'S'
@@ -56,24 +56,24 @@ ORDER BY salario_medio DESC;</textarea>
         <div id="editor-codemirror" class="editor-codemirror" hidden></div>
 
         <p id="ayuda-editor" class="ayuda-editor" hidden>
-            <span>Ctrl + Espacio: autocompletar</span>
-            <span>Ctrl + F: buscar</span>
-            <span>Esc, después Tab: salir del editor</span>
+            <span>{{ t("Ctrl + Espacio: autocompletar") }}</span>
+            <span>{{ t("Ctrl + F: buscar") }}</span>
+            <span>{{ t("Esc, después Tab: salir del editor") }}</span>
         </p>
 
         <div class="acciones">
             <button id="btn-analizar" class="boton primario" type="button">
                 <svg class="icono" aria-hidden="true"><use href="#i-ejecutar"/></svg>
-                <span id="texto-btn-analizar">Analizar consulta</span>
+                <span id="texto-btn-analizar">{{ t("Analizar consulta") }}</span>
                 <kbd>Ctrl ↵</kbd>
             </button>
 
             <div class="acciones-secundarias">
-                <button id="btn-ejemplo" class="boton secundario" type="button" title="Cargar ejemplo Oracle">
-                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                <button id="btn-ejemplo" class="boton secundario" type="button" title="{{ t("Cargar ejemplo Oracle") }}">
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> {{ t("Ejemplo") }}
                 </button>
                 <button id="btn-limpiar" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> {{ t("Limpiar") }}
                 </button>
             </div>
         </div>
@@ -85,10 +85,10 @@ ORDER BY salario_medio DESC;</textarea>
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-tabla"/></svg>
-                <h2 id="titulo-resultados">Resultados</h2>
+                <h2 id="titulo-resultados">{{ t("Resultados") }}</h2>
             </div>
             <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
-                <span class="punto-estado"></span><span id="texto-estado">Pendiente</span>
+                <span class="punto-estado"></span><span id="texto-estado">{{ t("Pendiente") }}</span>
             </span>
         </div>
 
@@ -102,15 +102,15 @@ ORDER BY salario_medio DESC;</textarea>
                     <path d="M48 19h24M14 67h16m60 0h16" class="texto-vacio"/>
                 </svg>
             </div>
-            <h3 id="titulo-vacio">Tu consulta, al detalle</h3>
-            <p id="texto-vacio">Pulsa Analizar consulta para descubrir sus fuentes, expresiones, parámetros y árbol sintáctico.</p>
+            <h3 id="titulo-vacio">{{ t("Tu consulta, al detalle") }}</h3>
+            <p id="texto-vacio">{{ t("Pulsa Analizar consulta para descubrir sus fuentes, expresiones, parámetros y árbol sintáctico.") }}</p>
         </div>
 
         <div id="resultados" hidden>
-            <div class="pestanas" role="tablist" aria-label="Resultados del análisis">
-                <button class="pestana" type="button" role="tab" id="tab-resumen" aria-selected="true" aria-controls="vista-resumen">Resumen</button>
-                <button class="pestana" type="button" role="tab" id="tab-fuentes" aria-selected="false" aria-controls="vista-fuentes" tabindex="-1">Fuentes</button>
-                <button class="pestana" type="button" role="tab" id="tab-detalle" aria-selected="false" aria-controls="vista-detalle" tabindex="-1">Detalle</button>
+            <div class="pestanas" role="tablist" aria-label="{{ t("Resultados del análisis") }}">
+                <button class="pestana" type="button" role="tab" id="tab-resumen" aria-selected="true" aria-controls="vista-resumen">{{ t("Resumen") }}</button>
+                <button class="pestana" type="button" role="tab" id="tab-fuentes" aria-selected="false" aria-controls="vista-fuentes" tabindex="-1">{{ t("Fuentes") }}</button>
+                <button class="pestana" type="button" role="tab" id="tab-detalle" aria-selected="false" aria-controls="vista-detalle" tabindex="-1">{{ t("Detalle") }}</button>
                 <button class="pestana" type="button" role="tab" id="tab-sql" aria-selected="false" aria-controls="vista-sql" tabindex="-1">SQL</button>
                 <button class="pestana" type="button" role="tab" id="tab-ast" aria-selected="false" aria-controls="vista-ast" tabindex="-1">AST</button>
             </div>
@@ -118,7 +118,7 @@ ORDER BY salario_medio DESC;</textarea>
             <div class="vista-resultados" id="vista-resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="0">
                 <div class="encabezado-resumen">
                     <div>
-                        <span class="texto-secundario">Tipo de consulta</span>
+                        <span class="texto-secundario">{{ t("Tipo de consulta") }}</span>
                         <h3 id="tipo-consulta">SELECT</h3>
                     </div>
                     <span class="dialecto-resultado" id="dialecto-resultado">Oracle</span>
@@ -127,63 +127,63 @@ ORDER BY salario_medio DESC;</textarea>
                 <div class="metricas">
                     <article class="tarjeta-metrica">
                         <svg class="icono" aria-hidden="true"><use href="#i-tabla"/></svg>
-                        <span>Referencias externas</span>
+                        <span>{{ t("Referencias externas") }}</span>
                         <strong id="total-tablas">0</strong>
                     </article>
                     <article class="tarjeta-metrica">
                         <svg class="icono" aria-hidden="true"><use href="#i-columnas"/></svg>
-                        <span>Expresiones de salida</span>
+                        <span>{{ t("Expresiones de salida") }}</span>
                         <strong id="total-columnas">0</strong>
                     </article>
                     <article class="tarjeta-metrica">
                         <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
-                        <span>JOIN / coma</span>
+                        <span>{{ t("JOIN / coma") }}</span>
                         <strong id="total-uniones">0</strong>
                     </article>
                     <article class="tarjeta-metrica">
                         <svg class="icono" aria-hidden="true"><use href="#i-subconsulta"/></svg>
-                        <span>Subconsultas</span>
+                        <span>{{ t("Subconsultas") }}</span>
                         <strong id="total-subconsultas">0</strong>
                     </article>
                 </div>
 
-                <h3 class="subtitulo-seccion">Estructura de la consulta</h3>
+                <h3 class="subtitulo-seccion">{{ t("Estructura de la consulta") }}</h3>
                 <div id="detalle-metricas" class="metricas-detalle"></div>
-                <p class="nota">Análisis estático. La existencia de tablas y columnas no se verifica contra un catálogo.</p>
+                <p class="nota">{{ t("Análisis estático. La existencia de tablas y columnas no se verifica contra un catálogo.") }}</p>
             </div>
 
             <div class="vista-resultados" id="vista-fuentes" role="tabpanel" aria-labelledby="tab-fuentes" tabindex="0" hidden>
                 <div id="detalle-fuentes"></div>
 
-                <h3 class="subtitulo-seccion">Tablas y vistas referenciadas</h3>
+                <h3 class="subtitulo-seccion">{{ t("Tablas y vistas referenciadas") }}</h3>
                 <div class="contenedor-tabla">
-                    <table aria-label="Fuentes externas">
-                        <thead><tr><th>Tabla</th><th>Esquema</th><th>Alias</th></tr></thead>
+                    <table aria-label="{{ t("Fuentes externas") }}">
+                        <thead><tr><th>{{ t("Tabla") }}</th><th>{{ t("Esquema") }}</th><th>Alias</th></tr></thead>
                         <tbody id="lista-tablas"></tbody>
                     </table>
                 </div>
 
-                <h3 class="subtitulo-seccion">Expresiones de salida</h3>
+                <h3 class="subtitulo-seccion">{{ t("Expresiones de salida") }}</h3>
                 <div class="contenedor-tabla">
-                    <table aria-label="Expresiones seleccionadas">
-                        <thead><tr><th>Expresión</th><th>Alias</th></tr></thead>
+                    <table aria-label="{{ t("Expresiones seleccionadas") }}">
+                        <thead><tr><th>{{ t("Expresión") }}</th><th>Alias</th></tr></thead>
                         <tbody id="lista-columnas"></tbody>
                     </table>
                 </div>
             </div>
 
             <div class="vista-resultados" id="vista-detalle" role="tabpanel" aria-labelledby="tab-detalle" tabindex="0" hidden>
-                <h3>Análisis por componente</h3>
-                <p class="nota">Expande las secciones para consultar los elementos de cada ámbito.</p>
+                <h3>{{ t("Análisis por componente") }}</h3>
+                <p class="nota">{{ t("Expande las secciones para consultar los elementos de cada ámbito.") }}</p>
                 <div id="detalle-tablas"></div>
             </div>
 
             <div class="vista-resultados" id="vista-sql" role="tabpanel" aria-labelledby="tab-sql" tabindex="0" hidden>
                 <div class="cabecera-seccion">
-                    <h3>Consulta formateada</h3>
+                    <h3>{{ t("Consulta formateada") }}</h3>
                     <button class="boton secundario" type="button" id="btn-copiar-sql">
                         <svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg>
-                        Copiar
+                        {{ t("Copiar") }}
                     </button>
                 </div>
                 <pre id="consulta-formateada"></pre>
@@ -192,18 +192,18 @@ ORDER BY salario_medio DESC;</textarea>
 
             <div class="vista-resultados panel-ast" id="vista-ast" role="tabpanel" aria-labelledby="tab-ast" tabindex="0" hidden>
                 <div class="cabecera-seccion">
-                    <h3>Árbol sintáctico</h3>
+                    <h3>{{ t("Árbol sintáctico") }}</h3>
                     <span class="insignia-ast">AST</span>
                 </div>
                 <div class="resumen-ast">
-                    <div class="dato-ast"><span>Nodos representados</span><strong id="ast-total-nodos">0</strong></div>
-                    <div class="dato-ast"><span>Profundidad representada</span><strong id="ast-profundidad">0</strong></div>
+                    <div class="dato-ast"><span>{{ t("Nodos representados") }}</span><strong id="ast-total-nodos">0</strong></div>
+                    <div class="dato-ast"><span>{{ t("Profundidad representada") }}</span><strong id="ast-profundidad">0</strong></div>
                 </div>
                 <div class="barra-ast">
-                    <button id="btn-expandir-ast" class="boton secundario" type="button">Expandir todo</button>
-                    <button id="btn-contraer-ast" class="boton secundario" type="button">Contraer todo</button>
+                    <button id="btn-expandir-ast" class="boton secundario" type="button">{{ t("Expandir todo") }}</button>
+                    <button id="btn-contraer-ast" class="boton secundario" type="button">{{ t("Contraer todo") }}</button>
                 </div>
-                <p id="ast-aviso" class="aviso-ast" hidden>El árbol se ha limitado por su tamaño o profundidad.</p>
+                <p id="ast-aviso" class="aviso-ast" hidden>{{ t("El árbol se ha limitado por su tamaño o profundidad.") }}</p>
                 <div id="contenedor-ast" class="contenedor-ast"></div>
             </div>
         </div>

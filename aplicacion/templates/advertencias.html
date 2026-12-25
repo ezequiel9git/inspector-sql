@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block titulo %}Advertencias SQL | Inspector SQL{% endblock %}
+{% block titulo %}{{ t("Advertencias SQL | Inspector SQL") }}{% endblock %}
 
 {% block contenido %}
 <div class="encabezado-pagina">
     <div>
-        <h1>Advertencias SQL</h1>
-        <p>Revisa posibles problemas de lógica, rendimiento y mantenibilidad de una consulta.</p>
+        <h1>{{ t("Advertencias SQL") }}</h1>
+        <p>{{ t("Revisa posibles problemas de lógica, rendimiento y mantenibilidad de una consulta.") }}</p>
     </div>
 </div>
 
@@ -14,10 +14,10 @@
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
-                <h2 id="titulo-editor">Editor SQL</h2>
+                <h2 id="titulo-editor">{{ t("Editor SQL") }}</h2>
             </div>
             <div class="selector-dialecto">
-                <label for="dialecto">Dialecto</label>
+                <label for="dialecto">{{ t("Dialecto") }}</label>
                 <select id="dialecto">
                     <option value="oracle">Oracle</option>
                     <option value="postgres">PostgreSQL</option>
@@ -29,12 +29,12 @@
         </div>
         <div class="editor-barra">
             <span><span class="punto-archivo"></span> consulta.sql</span>
-            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+            <span id="editor-estadisticas">{{ t("0 líneas · 0 caracteres") }}</span>
         </div>
-        <label class="solo-lectores" for="consulta">Consulta SQL para revisar</label>
+        <label class="solo-lectores" for="consulta">{{ t("Consulta SQL para revisar") }}</label>
         <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
-            aria-label="Consulta SQL para revisar" autocomplete="off"
-            placeholder="Escribe o pega una consulta SELECT...">SELECT DISTINCT e.*
+            aria-label="{{ t("Consulta SQL para revisar") }}" autocomplete="off"
+            placeholder="{{ t("Escribe o pega una consulta SELECT...") }}">SELECT DISTINCT e.*
 FROM empleados e
 LEFT JOIN departamentos d
     ON d.id = e.id_departamento
@@ -48,23 +48,23 @@ WHERE UPPER(e.nombre) LIKE '%ANA%'
         <div id="editor-codemirror" class="editor-codemirror" hidden></div>
 
         <p id="ayuda-editor" class="ayuda-editor" hidden>
-            <span>Ctrl + Espacio: autocompletar</span>
-            <span>Ctrl + F: buscar</span>
-            <span>Esc, después Tab: salir del editor</span>
+            <span>{{ t("Ctrl + Espacio: autocompletar") }}</span>
+            <span>{{ t("Ctrl + F: buscar") }}</span>
+            <span>{{ t("Esc, después Tab: salir del editor") }}</span>
         </p>
 
         <div class="acciones">
             <button id="btn-revisar" class="boton primario" type="button">
                 <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
-                <span id="texto-btn-revisar">Revisar consulta</span>
+                <span id="texto-btn-revisar">{{ t("Revisar consulta") }}</span>
                 <kbd>Ctrl ↵</kbd>
             </button>
             <div class="acciones-secundarias">
                 <button id="btn-ejemplo" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> {{ t("Ejemplo") }}
                 </button>
                 <button id="btn-limpiar" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> {{ t("Limpiar") }}
                 </button>
             </div>
         </div>
@@ -75,10 +75,10 @@ WHERE UPPER(e.nombre) LIKE '%ANA%'
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
-                <h2 id="titulo-resultados">Hallazgos de la revisión</h2>
+                <h2 id="titulo-resultados">{{ t("Hallazgos de la revisión") }}</h2>
             </div>
             <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
-                <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+                <span class="punto-estado"></span><span id="texto-estado" role="status">{{ t("Pendiente") }}</span>
             </span>
         </div>
 
@@ -91,24 +91,24 @@ WHERE UPPER(e.nombre) LIKE '%ANA%'
                     <path d="M92 57v9m0 5h.01" stroke="var(--seleccion-texto)" stroke-width="3" stroke-linecap="round"/>
                 </svg>
             </div>
-            <h3 id="titulo-vacio">Revisa antes de ejecutar</h3>
-            <p id="texto-vacio">Pulsa Revisar consulta para detectar patrones que merecen atención.</p>
+            <h3 id="titulo-vacio">{{ t("Revisa antes de ejecutar") }}</h3>
+            <p id="texto-vacio">{{ t("Pulsa Revisar consulta para detectar patrones que merecen atención.") }}</p>
         </div>
 
         <div id="resultados-advertencias" class="resultados-advertencias" hidden>
-            <div class="filtros-advertencias" role="group" aria-label="Filtrar por nivel de importancia">
-                <button type="button" class="filtro-advertencia filtro-todos" data-nivel="todos" aria-pressed="true"><span>Todos</span><strong id="total-todos">0</strong></button>
-                <button type="button" class="filtro-advertencia filtro-alta" data-nivel="alta" aria-pressed="false"><span>Alta</span><strong id="total-alta">0</strong></button>
-                <button type="button" class="filtro-advertencia filtro-media" data-nivel="media" aria-pressed="false"><span>Media</span><strong id="total-media">0</strong></button>
-                <button type="button" class="filtro-advertencia filtro-informativa" data-nivel="informativa" aria-pressed="false"><span>Informativa</span><strong id="total-informativa">0</strong></button>
+            <div class="filtros-advertencias" role="group" aria-label="{{ t("Filtrar por nivel de importancia") }}">
+                <button type="button" class="filtro-advertencia filtro-todos" data-nivel="todos" aria-pressed="true"><span>{{ t("Todos") }}</span><strong id="total-todos">0</strong></button>
+                <button type="button" class="filtro-advertencia filtro-alta" data-nivel="alta" aria-pressed="false"><span>{{ t("Alta") }}</span><strong id="total-alta">0</strong></button>
+                <button type="button" class="filtro-advertencia filtro-media" data-nivel="media" aria-pressed="false"><span>{{ t("Media") }}</span><strong id="total-media">0</strong></button>
+                <button type="button" class="filtro-advertencia filtro-informativa" data-nivel="informativa" aria-pressed="false"><span>{{ t("Informativa") }}</span><strong id="total-informativa">0</strong></button>
             </div>
             <div class="resumen-revision">
                 <span id="resumen-filtro" role="status"></span>
                 <span id="resumen-reglas"></span>
             </div>
-            <div id="lista-advertencias" class="lista-advertencias" tabindex="0" aria-label="Hallazgos de la revisión"></div>
-            <p id="aviso-limite" class="aviso-ast" hidden>La revisión se ha limitado por tamaño. Pueden existir más hallazgos.</p>
-            <p class="nota-revision">Revisión estática orientativa. No verifica índices, datos ni planes de ejecución.</p>
+            <div id="lista-advertencias" class="lista-advertencias" tabindex="0" aria-label="{{ t("Hallazgos de la revisión") }}"></div>
+            <p id="aviso-limite" class="aviso-ast" hidden>{{ t("La revisión se ha limitado por tamaño. Pueden existir más hallazgos.") }}</p>
+            <p class="nota-revision">{{ t("Revisión estática orientativa. No verifica índices, datos ni planes de ejecución.") }}</p>
         </div>
     </section>
 </div>

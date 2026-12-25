@@ -6,7 +6,7 @@ const botonMenu = document.getElementById("btn-menu");
 
 botonMenu.addEventListener("click", () => {
     const contraida = estructura.classList.toggle("menu-contraido");
-    const etiqueta = contraida ? "Expandir navegación" : "Contraer navegación";
+    const etiqueta = contraida ? t("Expandir navegación") : t("Contraer navegación");
     botonMenu.setAttribute("aria-expanded", String(!contraida));
     botonMenu.setAttribute("aria-label", etiqueta);
     botonMenu.title = etiqueta;

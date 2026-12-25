@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block titulo %}Relaciones SQL | Inspector SQL{% endblock %}
+{% block titulo %}{{ t("Relaciones SQL | Inspector SQL") }}{% endblock %}
 
 {% block contenido %}
 <div class="encabezado-pagina">
     <div>
-        <h1>Relaciones SQL</h1>
-        <p>Visualiza las fuentes y las condiciones que las conectan en cada bloque de consulta.</p>
+        <h1>{{ t("Relaciones SQL") }}</h1>
+        <p>{{ t("Visualiza las fuentes y las condiciones que las conectan en cada bloque de consulta.") }}</p>
     </div>
 </div>
 
@@ -14,10 +14,10 @@
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
-                <h2 id="titulo-editor">Editor SQL</h2>
+                <h2 id="titulo-editor">{{ t("Editor SQL") }}</h2>
             </div>
             <div class="selector-dialecto">
-                <label for="dialecto">Dialecto</label>
+                <label for="dialecto">{{ t("Dialecto") }}</label>
                 <select id="dialecto">
                     <option value="oracle">Oracle</option>
                     <option value="postgres">PostgreSQL</option>
@@ -29,12 +29,12 @@
         </div>
         <div class="editor-barra">
             <span><span class="punto-archivo"></span> consulta.sql</span>
-            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+            <span id="editor-estadisticas">{{ t("0 líneas · 0 caracteres") }}</span>
         </div>
-        <label class="solo-lectores" for="consulta">Consulta SQL para visualizar</label>
+        <label class="solo-lectores" for="consulta">{{ t("Consulta SQL para visualizar") }}</label>
         <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
-            aria-label="Consulta SQL para visualizar" autocomplete="off"
-            placeholder="Escribe o pega una consulta SELECT...">WITH activos AS (
+            aria-label="{{ t("Consulta SQL para visualizar") }}" autocomplete="off"
+            placeholder="{{ t("Escribe o pega una consulta SELECT...") }}">WITH activos AS (
     SELECT id, id_departamento, nombre
     FROM empleados
     WHERE activo = 'S'
@@ -50,23 +50,23 @@ LEFT JOIN centros c
         <div id="editor-codemirror" class="editor-codemirror" hidden></div>
 
         <p id="ayuda-editor" class="ayuda-editor" hidden>
-            <span>Ctrl + Espacio: autocompletar</span>
-            <span>Ctrl + F: buscar</span>
-            <span>Esc, después Tab: salir del editor</span>
+            <span>{{ t("Ctrl + Espacio: autocompletar") }}</span>
+            <span>{{ t("Ctrl + F: buscar") }}</span>
+            <span>{{ t("Esc, después Tab: salir del editor") }}</span>
         </p>
 
         <div class="acciones">
             <button id="btn-generar" class="boton primario" type="button">
                 <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
-                <span id="texto-btn-generar">Generar diagrama</span>
+                <span id="texto-btn-generar">{{ t("Generar diagrama") }}</span>
                 <kbd>Ctrl ↵</kbd>
             </button>
             <div class="acciones-secundarias">
                 <button id="btn-ejemplo" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> {{ t("Ejemplo") }}
                 </button>
                 <button id="btn-limpiar" class="boton secundario" type="button">
-                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> {{ t("Limpiar") }}
                 </button>
             </div>
         </div>
@@ -78,10 +78,10 @@ LEFT JOIN centros c
         <div class="cabecera-panel">
             <div class="titulo-panel">
                 <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
-                <h2 id="titulo-resultados">Diagrama de relaciones</h2>
+                <h2 id="titulo-resultados">{{ t("Diagrama de relaciones") }}</h2>
             </div>
             <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
-                <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+                <span class="punto-estado"></span><span id="texto-estado" role="status">{{ t("Pendiente") }}</span>
             </span>
         </div>
         <div id="estado-vacio" class="estado-vacio">
@@ -93,49 +93,49 @@ LEFT JOIN centros c
                     <rect x="10" y="54" width="38" height="25" rx="5" class="nodo-vacio"/>
                 </svg>
             </div>
-            <h3 id="titulo-vacio">Explora la estructura de tu SQL</h3>
-            <p id="texto-vacio">Genera un diagrama para inspeccionar fuentes y condiciones de unión.</p>
+            <h3 id="titulo-vacio">{{ t("Explora la estructura de tu SQL") }}</h3>
+            <p id="texto-vacio">{{ t("Genera un diagrama para inspeccionar fuentes y condiciones de unión.") }}</p>
         </div>
         <div id="resultados-relaciones" class="resultados-relaciones" hidden>
             <div class="grafo-controles">
-                <label for="bloque-grafo">Bloque de consulta</label>
+                <label for="bloque-grafo">{{ t("Bloque de consulta") }}</label>
                 <select id="bloque-grafo"></select>
                 <div id="metricas-grafo" class="grafo-metricas" role="status"></div>
             </div>
             <div class="grafo-herramientas">
                 <div class="grafo-leyenda">
-                    <span class="leyenda-tabla">Tabla</span>
+                    <span class="leyenda-tabla">{{ t("Tabla") }}</span>
                     <span class="leyenda-cte">CTE</span>
-                    <span class="leyenda-derivada">Derivada</span>
-                    <span class="leyenda-otra">Otra</span>
+                    <span class="leyenda-derivada">{{ t("Derivada") }}</span>
+                    <span class="leyenda-otra">{{ t("Otra") }}</span>
                 </div>
-                <div class="grafo-zoom" role="group" aria-label="Controles del diagrama">
-                    <button class="boton secundario" id="zoom-menos" type="button" aria-label="Reducir zoom">−</button>
+                <div class="grafo-zoom" role="group" aria-label="{{ t("Controles del diagrama") }}">
+                    <button class="boton secundario" id="zoom-menos" type="button" aria-label="{{ t("Reducir zoom") }}">−</button>
                     <output id="zoom-valor">100%</output>
-                    <button class="boton secundario" id="zoom-mas" type="button" aria-label="Aumentar zoom">+</button>
-                    <button class="boton secundario" id="ajustar-grafo" type="button">Ajustar</button>
-                    <button class="boton secundario" id="reiniciar-grafo" type="button">Ordenar</button>
+                    <button class="boton secundario" id="zoom-mas" type="button" aria-label="{{ t("Aumentar zoom") }}">+</button>
+                    <button class="boton secundario" id="ajustar-grafo" type="button">{{ t("Ajustar") }}</button>
+                    <button class="boton secundario" id="reiniciar-grafo" type="button">{{ t("Ordenar") }}</button>
                 </div>
             </div>
-            <div id="visor-grafo" class="visor-grafo" tabindex="0" aria-label="Diagrama interactivo. Usa las flechas para desplazarlo." aria-describedby="ayuda-grafo">
+            <div id="visor-grafo" class="visor-grafo" tabindex="0" aria-label="{{ t("Diagrama interactivo. Usa las flechas para desplazarlo.") }}" aria-describedby="ayuda-grafo">
                 <div id="mundo-grafo" class="mundo-grafo">
                     <svg id="aristas-grafo" class="aristas-grafo" aria-hidden="true"></svg>
                     <div id="nodos-grafo"></div>
                 </div>
-                <p id="grafo-sin-fuentes" class="grafo-sin-fuentes" hidden>Este bloque no contiene fuentes representables.</p>
+                <p id="grafo-sin-fuentes" class="grafo-sin-fuentes" hidden>{{ t("Este bloque no contiene fuentes representables.") }}</p>
             </div>
-            <p id="ayuda-grafo" class="ayuda-grafo">Arrastra las tarjetas o el fondo · Selecciona una fuente o un vínculo para inspeccionarlo.</p>
+            <p id="ayuda-grafo" class="ayuda-grafo">{{ t("Arrastra las tarjetas o el fondo · Selecciona una fuente o un vínculo para inspeccionarlo.") }}</p>
             <div class="grafo-inspector">
-                <label for="elemento-grafo">Inspeccionar</label>
-                <select id="elemento-grafo"><option value="">Selecciona un elemento</option></select>
+                <label for="elemento-grafo">{{ t("Inspeccionar") }}</label>
+                <select id="elemento-grafo"><option value="">{{ t("Selecciona un elemento") }}</option></select>
                 <div id="detalle-grafo" class="detalle-grafo" aria-live="polite"></div>
                 <details id="sin-resolver-grafo" class="grafo-pendientes" hidden>
                     <summary id="titulo-pendientes"></summary>
                     <div id="lista-pendientes"></div>
                 </details>
-                <p id="limite-grafo" class="aviso-ast" hidden>Diagrama limitado por tamaño. Pueden faltar fuentes, vínculos o fragmentos.</p>
+                <p id="limite-grafo" class="aviso-ast" hidden>{{ t("Diagrama limitado por tamaño. Pueden faltar fuentes, vínculos o fragmentos.") }}</p>
             </div>
-            <p class="nota-revision">Relaciones sintácticas, no claves foráneas ni cardinalidades verificadas. Las líneas discontinuas indican enlaces sin predicado ON/WHERE asignable.</p>
+            <p class="nota-revision">{{ t("Relaciones sintácticas, no claves foráneas ni cardinalidades verificadas. Las líneas discontinuas indican enlaces sin predicado ON/WHERE asignable.") }}</p>
         </div>
     </section>
 </div>

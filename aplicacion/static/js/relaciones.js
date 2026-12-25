@@ -15,7 +15,7 @@ let bloqueActual = null;
 
 function actualizarEstadisticas() {
     const lineas = consulta.value.split("\n").length;
-    porId("editor-estadisticas").textContent = `${lineas} ${lineas === 1 ? "línea" : "líneas"} · ${Array.from(consulta.value).length} caracteres`;
+    porId("editor-estadisticas").textContent = estadisticasSQL(lineas, Array.from(consulta.value).length);
 }
 
 function actualizarEstado(estado, texto) {
@@ -42,7 +42,7 @@ function limpiarMensaje() {
 }
 
 function mostrarError(texto, ubicacion) {
-    mensaje.textContent = ubicacion ? `${texto} Línea ${ubicacion.linea}, columna ${ubicacion.columna}.` : texto;
+    mensaje.textContent = mensajeUbicado(texto, ubicacion);
     mensaje.hidden = false;
     editor.mostrarDiagnostico(ubicacion, mensaje.textContent);
 }
@@ -50,14 +50,14 @@ function mostrarError(texto, ubicacion) {
 function invalidarDiagrama() {
     actualizarEstadisticas();
     limpiarMensaje();
-    actualizarEstado("pendiente", "Pendiente");
-    mostrarVacio("Diagrama pendiente", "Pulsa Generar diagrama para actualizar las relaciones.");
+    actualizarEstado("pendiente", t("Pendiente"));
+    mostrarVacio(t("Diagrama pendiente"), t("Pulsa Generar diagrama para actualizar las relaciones."));
 }
 
 function carga(activa) {
     for (const control of [botonGenerar, botonEjemplo, botonLimpiar, dialecto]) control.disabled = activa;
     editor.establecerSoloLectura(activa);
-    porId("texto-btn-generar").textContent = activa ? "Generando…" : "Generar diagrama";
+    porId("texto-btn-generar").textContent = activa ? t("Generando…") : t("Generar diagrama");
 }
 
 function elemento(etiqueta, clase, texto) {
@@ -75,7 +75,7 @@ const selectorElemento = porId("elemento-grafo");
 const detalle = porId("detalle-grafo");
 const posiciones = new Map();
 const tarjetas = new Map();
-const nombresTipo = {tabla: "Tabla", cte: "CTE", derivada: "Derivada", otra: "Otra fuente"};
+const nombresTipo = {tabla: t("Tabla"), cte: "CTE", derivada: t("Derivada"), otra: t("Otra fuente")};
 const ANCHO = 188, ALTO = 106;
 let desplazamiento = {x: 0, y: 0}, escala = 1, arrastre = null;
 let seleccionado = "";
@@ -122,7 +122,7 @@ function extremo(a, b) {
 }
 
 function etiquetaArista(arista) {
-    return arista.vinculos.length === 1 ? arista.vinculos[0].tipo : `${arista.vinculos.length} vínculos`;
+    return arista.vinculos.length === 1 ? arista.vinculos[0].tipo : t("{n} vínculos", {n: arista.vinculos.length});
 }
 
 function dibujarAristas() {
@@ -178,9 +178,9 @@ function seleccionar(id) {
     if (fuente) {
         detalle.append(elemento("strong", "grafo-titulo-detalle", fuente.nombre),
             elemento("p", "", `${nombresTipo[fuente.tipo]} · Alias: ${fuente.alias}`),
-            elemento("p", "", "Columnas calificadas en este bloque: " + (fuente.columnas.join(", ") || "ninguna identificada")));
+            elemento("p", "", t("Columnas calificadas en este bloque: ") + (fuente.columnas.join(", ") || t("ninguna identificada"))));
         if (fuente.bloque_destino !== null) {
-            const boton = elemento("button", "boton secundario", "Abrir bloque de la fuente");
+            const boton = elemento("button", "boton secundario", t("Abrir bloque de la fuente"));
             boton.type = "button";
             boton.addEventListener("click", () => cambiarBloque(fuente.bloque_destino));
             detalle.append(boton);
@@ -192,11 +192,11 @@ function seleccionar(id) {
         detalle.append(elemento("strong", "grafo-titulo-detalle", fuentePorId(arista.origen).alias + " — " + fuentePorId(arista.destino).alias));
         for (const v of arista.vinculos) {
             detalle.append(elemento("p", "", v.tipo + " · " + v.clausula),
-                elemento("pre", "fragmento-advertencia", v.condicion || "Sin condición explícita"),
+                elemento("pre", "fragmento-advertencia", v.condicion || t("Sin condición explícita")),
                 elemento("p", "", v.nota));
         }
     } else {
-        detalle.append(elemento("p", "", "Selecciona un elemento del diagrama para ver el detalle."));
+        detalle.append(elemento("p", "", t("Selecciona un elemento del diagrama para ver el detalle.")));
     }
 }
 
@@ -208,9 +208,9 @@ function cambiarBloque(id) {
     tarjetas.clear();
     seleccionado = "";
     porId("nodos-grafo").replaceChildren();
-    selectorElemento.replaceChildren(new Option("Selecciona un elemento", ""));
+    selectorElemento.replaceChildren(new Option(t("Selecciona un elemento"), ""));
     const grupoFuentes = elemento("optgroup");
-    grupoFuentes.label = "Fuentes";
+    grupoFuentes.label = t("Fuentes");
     for (const fuente of bloqueActual.fuentes) {
         const tarjeta = elemento("button", `nodo-grafo nodo-${fuente.tipo}`);
         tarjeta.type = "button";
@@ -220,7 +220,7 @@ function cambiarBloque(id) {
         tarjeta.append(elemento("span", "nodo-grafo-tipo", nombresTipo[fuente.tipo]),
             elemento("strong", "nodo-grafo-nombre", fuente.nombre),
             elemento("span", "nodo-grafo-alias", "Alias: " + fuente.alias),
-            elemento("span", "nodo-grafo-columnas", fuente.columnas.slice(0, 3).join(", ") + (fuente.columnas.length > 3 ? "…" : "") || "Sin columnas calificadas"));
+            elemento("span", "nodo-grafo-columnas", fuente.columnas.slice(0, 3).join(", ") + (fuente.columnas.length > 3 ? "…" : "") || t("Sin columnas calificadas")));
         tarjeta.addEventListener("click", () => seleccionar(fuente.id));
         porId("nodos-grafo").append(tarjeta);
         tarjetas.set(fuente.id, tarjeta);
@@ -228,21 +228,21 @@ function cambiarBloque(id) {
     }
     selectorElemento.append(grupoFuentes);
     const grupoVinculos = elemento("optgroup");
-    grupoVinculos.label = "Vínculos";
+    grupoVinculos.label = t("Vínculos");
     for (const arista of bloqueActual.aristas) grupoVinculos.append(new Option(
         `${fuentePorId(arista.origen).alias} — ${fuentePorId(arista.destino).alias} · ${etiquetaArista(arista)}`, arista.id));
     if (bloqueActual.aristas.length) selectorElemento.append(grupoVinculos);
-    porId("metricas-grafo").textContent = `${bloqueActual.fuentes.length} fuentes · ${bloqueActual.aristas.length} pares vinculados · ${bloqueActual.columnas_no_asignadas} refs. sin asignar`;
+    porId("metricas-grafo").textContent = t("{fuentes} fuentes · {pares} pares vinculados · {refs} refs. sin asignar", {fuentes: bloqueActual.fuentes.length, pares: bloqueActual.aristas.length, refs: bloqueActual.columnas_no_asignadas});
     porId("grafo-sin-fuentes").hidden = !!bloqueActual.fuentes.length;
     const pendientes = bloqueActual.sin_resolver;
     porId("sin-resolver-grafo").hidden = !pendientes.length;
     porId("sin-resolver-grafo").open = false;
-    porId("titulo-pendientes").textContent = `Condiciones sin resolver (${pendientes.length})`;
+    porId("titulo-pendientes").textContent = t("Condiciones sin resolver ({n})", {n: pendientes.length});
     const lista = porId("lista-pendientes");
     lista.replaceChildren();
     for (const p of pendientes) {
         lista.append(elemento("strong", "", p.tipo),
-            elemento("pre", "fragmento-advertencia", p.condicion || "Sin condición explícita"),
+            elemento("pre", "fragmento-advertencia", p.condicion || t("Sin condición explícita")),
             elemento("p", "", p.motivo));
     }
     porId("limite-grafo").hidden = !datosGrafo.truncado;
@@ -259,7 +259,7 @@ function mostrarResultado(datos) {
     porId("estado-vacio").hidden = true;
     resultados.hidden = false;
     if (datos.bloques.length) cambiarBloque(datos.bloques[0].id);
-    actualizarEstado("correcto", datos.truncado ? "Diagrama limitado" : "Generado");
+    actualizarEstado("correcto", datos.truncado ? t("Diagrama limitado") : t("Generado"));
 }
 
 selectorBloque.addEventListener("change", () => cambiarBloque(selectorBloque.value));
@@ -319,34 +319,34 @@ async function generarDiagrama() {
     if (botonGenerar.disabled) return;
     limpiarMensaje();
     if (!consulta.value.trim()) {
-        mostrarVacio("Falta una consulta", "Introduce SQL en el editor.");
-        actualizarEstado("error", "Entrada incompleta");
-        mostrarError("Introduce una consulta SQL.");
+        mostrarVacio(t("Falta una consulta"), t("Introduce SQL en el editor."));
+        actualizarEstado("error", t("Entrada incompleta"));
+        mostrarError(t("Introduce una consulta SQL."));
         editor.enfocar();
         return;
     }
     carga(true);
-    actualizarEstado("cargando", "Generando…");
-    mostrarVacio("Generando diagrama", "Identificando las fuentes y sus relaciones…");
+    actualizarEstado("cargando", t("Generando…"));
+    mostrarVacio(t("Generando diagrama"), t("Identificando las fuentes y sus relaciones…"));
     try {
-        const respuesta = await fetch("/api/relaciones", {
+        const respuesta = await peticionSQL("/api/relaciones", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ consulta: consulta.value, dialecto: dialecto.value })
         });
         if (!respuesta.headers.get("content-type")?.includes("application/json")) {
-            throw new Error(`El servidor devolvió un error HTTP ${respuesta.status}.`);
+            throw new Error(errorHTTP(respuesta.status));
         }
         const datos = await respuesta.json();
         if (!respuesta.ok || !datos.correcto) {
-            const error = new Error(datos.error || "No se pudo generar el diagrama.");
+            const error = new Error(datos.error || t("No se pudo generar el diagrama."));
             error.ubicacion = datos.ubicacion;
             throw error;
         }
         mostrarResultado(datos.resultado);
     } catch (error) {
-        actualizarEstado("error", "Error de análisis");
-        mostrarVacio("No se pudo generar", "Revisa el mensaje del editor y vuelve a intentarlo.");
+        actualizarEstado("error", t("Error de análisis"));
+        mostrarVacio(t("No se pudo generar"), t("Revisa el mensaje del editor y vuelve a intentarlo."));
         mostrarError(error.message, error.ubicacion);
     } finally {
         carga(false);
@@ -354,7 +354,7 @@ async function generarDiagrama() {
 }
 
 consulta.addEventListener("input", invalidarDiagrama);
-consulta.addEventListener("editor-limite", () => mostrarError("La consulta no puede superar los 50.000 caracteres."));
+consulta.addEventListener("editor-limite", () => mostrarError(t("La consulta no puede superar los 50.000 caracteres.")));
 consulta.addEventListener("keydown", evento => {
     if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
         evento.preventDefault();

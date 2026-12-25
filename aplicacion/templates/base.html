@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ idioma }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,59 +35,67 @@
 
     <header class="cabecera">
         <div class="marca">
-            <a href="/" class="marca-enlace" aria-label="Inspector SQL, inicio">
+            <a href="{{ url_for('paginas.inicio', idioma=idioma_enlace) }}" class="marca-enlace" aria-label="{{ t("Inspector SQL, inicio") }}">
                 <span class="logotipo" aria-hidden="true">
                     <svg viewBox="0 0 32 32"><path d="M6 23V9h8l5 6-5 8H6Zm14-14h6m-3 0v14m-3 0h6"/></svg>
                 </span>
                 <span class="nombre-aplicacion">Inspector<span>SQL</span></span>
             </a>
             <button type="button" class="boton-icono alternar-menu" id="btn-menu"
-                aria-label="Contraer navegación" aria-controls="barra-lateral"
-                aria-expanded="true" title="Contraer navegación">
+                aria-label="{{ t("Contraer navegación") }}" aria-controls="barra-lateral"
+                aria-expanded="true" title="{{ t("Contraer navegación") }}">
                 <svg class="icono" aria-hidden="true"><use href="#i-menu"/></svg>
             </button>
         </div>
 
         <div class="cabecera-derecha">
-            <span class="estado-local"><span class="punto-estado"></span> Análisis local</span>
+            <span class="estado-local"><span class="punto-estado"></span> {{ t("Análisis local") }}</span>
             <div class="selector-tema" id="control-tema" hidden>
-                <label for="selector-tema">Tema</label>
+                <label for="selector-tema">{{ t("Tema") }}</label>
                 <select id="selector-tema">
-                    <option value="automatico">Automático</option>
-                    <option value="claro">Claro</option>
-                    <option value="oscuro">Oscuro</option>
+                    <option value="automatico">{{ t("Automático") }}</option>
+                    <option value="claro">{{ t("Claro") }}</option>
+                    <option value="oscuro">{{ t("Oscuro") }}</option>
                 </select>
             </div>
+            <form class="selector-tema selector-idioma" method="get" action="{{ request.path }}">
+                <label for="selector-idioma">{{ t("Idioma") }}</label>
+                <select id="selector-idioma" name="idioma">
+                    <option value="es" lang="es" aria-label="Español" {% if idioma == 'es' %}selected{% endif %}>ES</option>
+                    <option value="en" lang="en" aria-label="English" {% if idioma == 'en' %}selected{% endif %}>EN</option>
+                </select>
+                <noscript><button class="boton secundario" type="submit">{{ t("Aplicar") }}</button></noscript>
+            </form>
             <span class="indicador-version">v{{ version }}</span>
         </div>
     </header>
 
     <div class="estructura" id="estructura">
         <aside class="barra-lateral" id="barra-lateral">
-            <nav aria-label="Herramientas" class="navegacion">
-                <p class="titulo-navegacion">Herramientas</p>
+            <nav aria-label="{{ t("Herramientas") }}" class="navegacion">
+                <p class="titulo-navegacion">{{ t("Herramientas") }}</p>
 
-                <a class="enlace{% if request.endpoint == 'paginas.inicio' %} activo{% endif %}" href="{{ url_for('paginas.inicio') }}" {% if request.endpoint == 'paginas.inicio' %}aria-current="page"{% endif %} title="Analizador SQL">
+                <a class="enlace{% if request.endpoint == 'paginas.inicio' %} activo{% endif %}" href="{{ url_for('paginas.inicio', idioma=idioma_enlace) }}" {% if request.endpoint == 'paginas.inicio' %}aria-current="page"{% endif %} title="{{ t("Analizador SQL") }}">
                     <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
-                    <span class="texto-navegacion">Analizador SQL</span>
+                    <span class="texto-navegacion">{{ t("Analizador SQL") }}</span>
                 </a>
-                <a class="enlace{% if request.endpoint == 'paginas.formateador' %} activo{% endif %}" href="{{ url_for('paginas.formateador') }}" {% if request.endpoint == 'paginas.formateador' %}aria-current="page"{% endif %} title="Formateador">
+                <a class="enlace{% if request.endpoint == 'paginas.formateador' %} activo{% endif %}" href="{{ url_for('paginas.formateador', idioma=idioma_enlace) }}" {% if request.endpoint == 'paginas.formateador' %}aria-current="page"{% endif %} title="{{ t("Formateador") }}">
                     <svg class="icono" aria-hidden="true"><use href="#i-formato"/></svg>
-                    <span class="texto-navegacion">Formateador</span>
+                    <span class="texto-navegacion">{{ t("Formateador") }}</span>
                 </a>
-                <a class="enlace{% if request.endpoint == 'paginas.comparador' %} activo{% endif %}" href="{{ url_for('paginas.comparador') }}" {% if request.endpoint == 'paginas.comparador' %}aria-current="page"{% endif %} title="Comparador">
+                <a class="enlace{% if request.endpoint == 'paginas.comparador' %} activo{% endif %}" href="{{ url_for('paginas.comparador', idioma=idioma_enlace) }}" {% if request.endpoint == 'paginas.comparador' %}aria-current="page"{% endif %} title="{{ t("Comparador") }}">
                     <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
-                    <span class="texto-navegacion">Comparador</span>
+                    <span class="texto-navegacion">{{ t("Comparador") }}</span>
                 </a>
-                <a class="enlace{% if request.endpoint == 'paginas.advertencias' %} activo{% endif %}" href="{{ url_for('paginas.advertencias') }}" {% if request.endpoint == 'paginas.advertencias' %}aria-current="page"{% endif %} title="Advertencias">
+                <a class="enlace{% if request.endpoint == 'paginas.advertencias' %} activo{% endif %}" href="{{ url_for('paginas.advertencias', idioma=idioma_enlace) }}" {% if request.endpoint == 'paginas.advertencias' %}aria-current="page"{% endif %} title="{{ t("Advertencias") }}">
                     <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
-                    <span class="texto-navegacion">Advertencias</span>
+                    <span class="texto-navegacion">{{ t("Advertencias") }}</span>
                 </a>
-                <a class="enlace{% if request.endpoint == 'paginas.relaciones' %} activo{% endif %}" href="{{ url_for('paginas.relaciones') }}" {% if request.endpoint == 'paginas.relaciones' %}aria-current="page"{% endif %} title="Relaciones">
+                <a class="enlace{% if request.endpoint == 'paginas.relaciones' %} activo{% endif %}" href="{{ url_for('paginas.relaciones', idioma=idioma_enlace) }}" {% if request.endpoint == 'paginas.relaciones' %}aria-current="page"{% endif %} title="{{ t("Relaciones") }}">
                     <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
-                    <span class="texto-navegacion">Relaciones</span>
+                    <span class="texto-navegacion">{{ t("Relaciones") }}</span>
                 </a>
-                <a class="enlace{% if request.endpoint == 'paginas.jasperreports' %} activo{% endif %}" href="{{ url_for('paginas.jasperreports') }}" {% if request.endpoint == 'paginas.jasperreports' %}aria-current="page"{% endif %} title="JasperReports">
+                <a class="enlace{% if request.endpoint == 'paginas.jasperreports' %} activo{% endif %}" href="{{ url_for('paginas.jasperreports', idioma=idioma_enlace) }}" {% if request.endpoint == 'paginas.jasperreports' %}aria-current="page"{% endif %} title="JasperReports">
                     <svg class="icono" aria-hidden="true"><use href="#i-parametros"/></svg>
                     <span class="texto-navegacion">JasperReports</span>
                 </a>
@@ -96,8 +104,8 @@
             <div class="privacidad">
                 <svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>
                 <span class="texto-navegacion">
-                    <strong>Privacidad</strong>
-                    <small>No se guardan ni ejecutan consultas.</small>
+                    <strong>{{ t("Privacidad") }}</strong>
+                    <small>{{ t("No se guardan ni ejecutan consultas.") }}</small>
                 </span>
             </div>
         </aside>
@@ -107,6 +115,8 @@
         </main>
     </div>
 
+    <script id="catalogo-idioma" type="application/json">{{ catalogo | tojson }}</script>
+    <script src="{{ url_for('static', filename='js/idiomas.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/interfaz.js') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>

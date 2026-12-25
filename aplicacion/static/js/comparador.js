@@ -19,7 +19,7 @@ for (const lado of ["a", "b"]) {
         editor: crearEditorSQL(textarea, porId(`editor-${lado}`), dialecto.value, compararConsultas)
     };
     textarea.addEventListener("input", invalidarComparacion);
-    textarea.addEventListener("editor-limite", () => mostrarError("La consulta no puede superar los 50.000 caracteres.", lado));
+    textarea.addEventListener("editor-limite", () => mostrarError(t("La consulta no puede superar los 50.000 caracteres."), lado));
     textarea.addEventListener("keydown", evento => {
         if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
             evento.preventDefault();
@@ -32,7 +32,7 @@ function actualizarEstadisticas() {
     for (const [lado, entrada] of Object.entries(entradas)) {
         const texto = entrada.textarea.value;
         const lineas = texto.split("\n").length;
-        porId(`estadisticas-${lado}`).textContent = `${lineas} ${lineas === 1 ? "línea" : "líneas"} · ${Array.from(texto).length} caracteres`;
+        porId(`estadisticas-${lado}`).textContent = estadisticasSQL(lineas, Array.from(texto).length);
     }
 }
 
@@ -55,7 +55,7 @@ function limpiarErrores() {
 function mostrarError(texto, lado, ubicacion) {
     const id = lado === "a" || lado === "b" ? `mensaje-${lado}` : "mensaje-comparador";
     const mensaje = porId(id);
-    mensaje.textContent = ubicacion ? `${texto} Línea ${ubicacion.linea}, columna ${ubicacion.columna}.` : texto;
+    mensaje.textContent = mensajeUbicado(texto, ubicacion);
     mensaje.hidden = false;
     if (entradas[lado]) entradas[lado].editor.mostrarDiagnostico(ubicacion, mensaje.textContent);
 }
@@ -73,8 +73,8 @@ function mostrarVacio(titulo, texto) {
 function invalidarComparacion() {
     actualizarEstadisticas();
     limpiarErrores();
-    cambiarEstado("pendiente", "Pendiente");
-    mostrarVacio("Comparación pendiente", "Pulsa Comparar consultas para actualizar los resultados.");
+    cambiarEstado("pendiente", t("Pendiente"));
+    mostrarVacio(t("Comparación pendiente"), t("Pulsa Comparar consultas para actualizar los resultados."));
 }
 
 function carga(activa) {
@@ -82,7 +82,7 @@ function carga(activa) {
         control.disabled = activa;
     }
     for (const entrada of Object.values(entradas)) entrada.editor.establecerSoloLectura(activa);
-    porId("texto-btn-comparar").textContent = activa ? "Comparando…" : "Comparar consultas";
+    porId("texto-btn-comparar").textContent = activa ? t("Comparando…") : t("Comparar consultas");
 }
 
 function elemento(etiqueta, clase, texto) {
@@ -98,14 +98,14 @@ function renderizarEstructura(estructura) {
     const aviso = porId("aviso-estructura");
     aviso.hidden = !estructura.truncado && (estructura.mismo_ast || estructura.total_cambios > 0);
     aviso.textContent = estructura.truncado
-        ? "La vista estructural se ha limitado por tamaño. Hay diferencias que pueden no aparecer."
-        : "El AST ha cambiado, pero no se ha localizado el cambio en las cláusulas mostradas. Revisa las diferencias de texto.";
+        ? t("La vista estructural se ha limitado por tamaño. Hay diferencias que pueden no aparecer.")
+        : t("El AST ha cambiado, pero no se ha localizado el cambio en las cláusulas mostradas. Revisa las diferencias de texto.");
 
     if (estructura.mismo_ast) {
-        contenedor.append(elemento("p", "sin-diferencias", "No se han detectado cambios en la estructura sintáctica."));
+        contenedor.append(elemento("p", "sin-diferencias", t("No se han detectado cambios en la estructura sintáctica.")));
         return;
     }
-    const nombres = { agregada: "Añadida", eliminada: "Eliminada", modificada: "Modificada" };
+    const nombres = { agregada: t("Añadida"), eliminada: t("Eliminada"), modificada: t("Modificada") };
     for (const categoria of estructura.categorias) {
         const grupo = elemento("details", "grupo-cambios");
         grupo.open = true;
@@ -116,11 +116,11 @@ function renderizarEstructura(estructura) {
             const fila = elemento("div", "cambio-clausula");
             const cabecera = elemento("div", "cabecera-cambio");
             cabecera.append(
-                elemento("h4", "", `${cambio.clausula} · Bloque ${cambio.bloque}`),
+                elemento("h4", "", t("{clausula} · Bloque {bloque}", {clausula: cambio.clausula, bloque: cambio.bloque})),
                 elemento("span", `tipo-cambio tipo-${cambio.tipo}`, nombres[cambio.tipo])
             );
             const valores = elemento("div", "valores-cambio");
-            for (const [clase, etiqueta, valor] of [["valor-a", "A · Original", cambio.antes], ["valor-b", "B · Revisada", cambio.despues]]) {
+            for (const [clase, etiqueta, valor] of [["valor-a", t("A · Original"), cambio.antes], ["valor-b", t("B · Revisada"), cambio.despues]]) {
                 const lado = elemento("div", `valor-cambio ${clase}`);
                 lado.append(elemento("span", "", etiqueta), elemento("pre", "", valor || "—"));
                 valores.append(lado);
@@ -152,8 +152,8 @@ function renderizarTexto() {
     if (textual.truncado || !filas.length) {
         aviso.hidden = false;
         aviso.textContent = textual.truncado
-            ? "Vista limitada a 2.000 filas; los contadores corresponden a la comparación completa."
-            : "No hay diferencias textuales. Desmarca Solo cambios para ver las líneas iguales.";
+            ? t("Vista limitada a 2.000 filas; los contadores corresponden a la comparación completa.")
+            : t("No hay diferencias textuales. Desmarca Solo cambios para ver las líneas iguales.");
     }
     const fragmento = document.createDocumentFragment();
     const signos = { igual: "", agregada: "+", eliminada: "−", modificada: "~" };
@@ -174,15 +174,15 @@ function renderizarTexto() {
 function mostrarResultado(datos) {
     resultadoActual = datos;
     const textos = {
-        identicas: ["Consultas idénticas", "El texto y la estructura sintáctica coinciden exactamente."],
-        mismo_ast: ["Misma estructura sintáctica", "El texto difiere, pero el AST comparado coincide. Puede incluir diferencias de formato, comentarios o nombres normalizados."],
-        estructura_distinta: ["Cambios en la estructura", "Se han detectado diferencias en el árbol sintáctico. Consulta las cláusulas afectadas."]
+        identicas: [t("Consultas idénticas"), t("El texto y la estructura sintáctica coinciden exactamente.")],
+        mismo_ast: [t("Misma estructura sintáctica"), t("El texto difiere, pero el AST comparado coincide. Puede incluir diferencias de formato, comentarios o nombres normalizados.")],
+        estructura_distinta: [t("Cambios en la estructura"), t("Se han detectado diferencias en el árbol sintáctico. Consulta las cláusulas afectadas.")]
     };
     porId("clasificacion").dataset.resultado = datos.clasificacion;
     porId("clasificacion-titulo").textContent = textos[datos.clasificacion][0];
     porId("clasificacion-detalle").textContent = textos[datos.clasificacion][1];
     const estructura = datos.estructura;
-    porId("estadisticas-bloques").textContent = `Bloques: ${estructura.bloques_a} → ${estructura.bloques_b}`;
+    porId("estadisticas-bloques").textContent = t("Bloques: {a} → {b}", {a: estructura.bloques_a, b: estructura.bloques_b});
     porId("total-cambios").textContent = `(${estructura.total_cambios}${estructura.truncado ? "+" : ""})`;
     porId("metricas-textuales").hidden = !datos.textual.disponible;
     for (const clave of ["agregadas", "eliminadas", "modificadas", "iguales"]) {
@@ -193,7 +193,7 @@ function mostrarResultado(datos) {
     porId("comparacion-vacia").hidden = true;
     resultados.hidden = false;
     activarPestana(porId("tab-estructura"));
-    cambiarEstado("correcto", "Comparadas");
+    cambiarEstado("correcto", t("Comparadas"));
 }
 
 async function compararConsultas() {
@@ -201,19 +201,19 @@ async function compararConsultas() {
     limpiarErrores();
     for (const [lado, entrada] of Object.entries(entradas)) {
         if (!entrada.textarea.value.trim()) {
-            mostrarVacio("Falta una consulta", "Introduce SQL en los dos editores.");
-            cambiarEstado("error", "Entrada incompleta");
-            mostrarError("Introduce una consulta SQL.", lado);
+            mostrarVacio(t("Falta una consulta"), t("Introduce SQL en los dos editores."));
+            cambiarEstado("error", t("Entrada incompleta"));
+            mostrarError(t("Introduce una consulta SQL."), lado);
             entrada.editor.enfocar();
             return;
         }
     }
 
     carga(true);
-    cambiarEstado("cargando", "Comparando…");
-    mostrarVacio("Comparando consultas", "Analizando las diferencias textuales y sintácticas…");
+    cambiarEstado("cargando", t("Comparando…"));
+    mostrarVacio(t("Comparando consultas"), t("Analizando las diferencias textuales y sintácticas…"));
     try {
-        const respuesta = await fetch("/api/comparar", {
+        const respuesta = await peticionSQL("/api/comparar", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -223,19 +223,19 @@ async function compararConsultas() {
             })
         });
         if (!respuesta.headers.get("content-type")?.includes("application/json")) {
-            throw new Error(`El servidor devolvió un error HTTP ${respuesta.status}.`);
+            throw new Error(errorHTTP(respuesta.status));
         }
         const datos = await respuesta.json();
         if (!respuesta.ok || !datos.correcto) {
-            const error = new Error(datos.error || "No se pudieron comparar las consultas.");
+            const error = new Error(datos.error || t("No se pudieron comparar las consultas."));
             error.consulta = datos.consulta;
             error.ubicacion = datos.ubicacion;
             throw error;
         }
         mostrarResultado(datos.resultado);
     } catch (error) {
-        cambiarEstado("error", "Error de comparación");
-        mostrarVacio("No se pudo comparar", "Revisa los mensajes de los editores.");
+        cambiarEstado("error", t("Error de comparación"));
+        mostrarVacio(t("No se pudo comparar"), t("Revisa los mensajes de los editores."));
         mostrarError(error.message, error.consulta, error.ubicacion);
     } finally {
         carga(false);

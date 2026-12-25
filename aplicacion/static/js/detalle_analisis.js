@@ -13,13 +13,13 @@ function mostrarDetalle(resultado) {
     fuentes.replaceChildren();
 
     const indicadores = [
-        ["Fuentes externas únicas", "tablas_unicas"],
-        ["Bloques SELECT", "bloques_select"],
+        [t("Fuentes externas únicas"), "tablas_unicas"],
+        [t("Bloques SELECT"), "bloques_select"],
         ["CTE", "ctes"],
-        ["Referencias a columnas", "referencias_columnas"],
-        ["Agregaciones (apariciones)", "funciones_agregacion"],
-        ["Parámetros (apariciones)", "parametros"],
-        ["Operaciones de conjunto", "operaciones_conjunto"]
+        [t("Referencias a columnas"), "referencias_columnas"],
+        [t("Agregaciones (apariciones)"), "funciones_agregacion"],
+        [t("Parámetros (apariciones)"), "parametros"],
+        [t("Operaciones de conjunto"), "operaciones_conjunto"]
     ];
 
     for (const [titulo, clave] of indicadores) {
@@ -43,58 +43,58 @@ function mostrarDetalle(resultado) {
 
     const grupos = [
 
-        ["Fuentes por ámbito", "fuentes", {
-            ambito: "Ámbito",
-            tipo: "Tipo",
-            nombre: "Fuente",
-            alias: "Alias / nombre"
+        [t("Fuentes por ámbito"), "fuentes", {
+            ambito: t("Ámbito"),
+            tipo: t("Tipo"),
+            nombre: t("Fuente"),
+            alias: t("Alias / nombre")
         }],
 
-        ["Uniones", "uniones", {
-            ambito: "Ámbito",
-            tipo: "Tipo",
-            destino: "Destino",
-            condicion: "Condición"
+        [t("Uniones"), "uniones", {
+            ambito: t("Ámbito"),
+            tipo: t("Tipo"),
+            destino: t("Destino"),
+            condicion: t("Condición")
         }],
 
-        ["Referencias a columnas", "columnas", {
-            ambito: "Ámbito",
-            clausula: "Cláusula",
-            expresion: "Expresión",
-            calificador: "Calificador",
-            ambito_origen: "Ámbito del calificador",
-            referencia_exterior: "Referencia exterior"
+        [t("Referencias a columnas"), "columnas", {
+            ambito: t("Ámbito"),
+            clausula: t("Cláusula"),
+            expresion: t("Expresión"),
+            calificador: t("Calificador"),
+            ambito_origen: t("Ámbito del calificador"),
+            referencia_exterior: t("Referencia exterior")
         }],
 
-        ["Funciones y expresiones", "funciones", {
-            ambito: "Ámbito",
-            clausula: "Cláusula",
-            nombre: "Nombre AST",
-            tipo: "Tipo",
+        [t("Funciones y expresiones"), "funciones", {
+            ambito: t("Ámbito"),
+            clausula: t("Cláusula"),
+            nombre: t("Nombre AST"),
+            tipo: t("Tipo"),
             expresion: "SQL"
         }],
 
-        ["Parámetros", "parametros", {
-            ambito: "Ámbito",
-            clausula: "Cláusula",
-            expresion: "Expresión",
-            tipo: "Tipo"
+        [t("Parámetros"), "parametros", {
+            ambito: t("Ámbito"),
+            clausula: t("Cláusula"),
+            expresion: t("Expresión"),
+            tipo: t("Tipo")
         }],
 
-        ["Cláusulas", "clausulas", {
-            ambito: "Ámbito",
-            clausula: "Cláusula",
+        [t("Cláusulas"), "clausulas", {
+            ambito: t("Ámbito"),
+            clausula: t("Cláusula"),
             sql: "SQL"
         }],
 
         ["CTE", "ctes", {
-            nombre: "Nombre",
-            sql: "Consulta"
+            nombre: t("Nombre"),
+            sql: t("Consulta")
         }],
 
-        ["Ámbitos", "ambitos", {
-            ambito: "Ámbito",
-            tipo: "Tipo AST"
+        [t("Ámbitos"), "ambitos", {
+            ambito: t("Ámbito"),
+            tipo: t("Tipo AST")
         }]
     ];
 
@@ -119,7 +119,7 @@ function mostrarDetalle(resultado) {
             const vacio = document.createElement("p");
 
             vacio.textContent =
-                "No se han identificado elementos.";
+                t("No se han identificado elementos.");
 
             panel.append(vacio);
 
