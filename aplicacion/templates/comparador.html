@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block titulo %}Comparador SQL | Inspector SQL{% endblock %}
+
+{% block contenido %}
+<div class="encabezado-pagina">
+    <div>
+        <h1>Comparador SQL</h1>
+        <p>Identifica qué ha cambiado entre la consulta original y la revisada.</p>
+    </div>
+    <div class="selector-dialecto comparador-dialecto">
+        <label for="dialecto">Dialecto común</label>
+        <select id="dialecto">
+            <option value="oracle">Oracle</option>
+            <option value="postgres">PostgreSQL</option>
+            <option value="mysql">MySQL</option>
+            <option value="tsql">SQL Server</option>
+            <option value="sqlite">SQLite</option>
+        </select>
+    </div>
+</div>
+
+<div class="comparador-editores">
+    <section class="panel panel-editor" aria-labelledby="titulo-a">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <span class="marca-consulta marca-a">A</span>
+                <h2 id="titulo-a">Consulta original</h2>
+            </div>
+            <span class="detalle-archivo" id="estadisticas-a">0 líneas</span>
+        </div>
+        <label class="solo-lectores" for="consulta-a">Consulta A, original</label>
+        <textarea id="consulta-a" class="editor-sql" spellcheck="false" maxlength="50000"
+            aria-label="Consulta A, original" autocomplete="off">SELECT e.nombre,
+       e.salario
+FROM empleados e
+WHERE e.activo = 'S'
+ORDER BY e.nombre;</textarea>
+        <div id="editor-a" class="editor-codemirror" hidden></div>
+        <p id="mensaje-a" class="mensaje error" role="status" hidden></p>
+    </section>
+    <section class="panel panel-editor" aria-labelledby="titulo-b">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <span class="marca-consulta marca-b">B</span>
+                <h2 id="titulo-b">Consulta revisada</h2>
+            </div>
+            <span class="detalle-archivo" id="estadisticas-b">0 líneas</span>
+        </div>
+        <label class="solo-lectores" for="consulta-b">Consulta B, revisada</label>
+        <textarea id="consulta-b" class="editor-sql" spellcheck="false" maxlength="50000"
+            aria-label="Consulta B, revisada" autocomplete="off">SELECT e.nombre,
+       e.salario,
+       d.denominacion
+FROM empleados e
+LEFT JOIN departamentos d ON d.id = e.id_departamento
+WHERE e.activo = 'S'
+  AND e.salario &gt; 2000
+ORDER BY e.salario DESC;</textarea>
+        <div id="editor-b" class="editor-codemirror" hidden></div>
+        <p id="mensaje-b" class="mensaje error" role="status" hidden></p>
+    </section>
+</div>
+
+<div class="comparador-acciones">
+    <div class="comparador-accion-principal">
+        <button id="btn-comparar" class="boton primario" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
+            <span id="texto-btn-comparar">Comparar consultas</span><kbd>Ctrl ↵</kbd>
+        </button>
+        <p id="ayuda-editor" class="ayuda-comparador" hidden>Ctrl + Espacio: autocompletar · Esc, después Tab: salir del editor</p>
+    </div>
+    <div class="acciones-secundarias">
+        <button id="btn-intercambiar" class="boton secundario" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg> Intercambiar
+        </button>
+        <button id="btn-ejemplo" class="boton secundario" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+        </button>
+        <button id="btn-limpiar" class="boton secundario" type="button">
+            <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+        </button>
+    </div>
+</div>
+<p id="mensaje-comparador" class="mensaje error" role="status" hidden></p>
+
+<section id="panel-comparacion" class="panel" aria-labelledby="titulo-resultados" aria-busy="false">
+    <div class="cabecera-panel">
+        <div class="titulo-panel">
+            <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
+            <h2 id="titulo-resultados">Resultado de la comparación</h2>
+        </div>
+        <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
+            <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+        </span>
+    </div>
+    <div id="comparacion-vacia" class="comparacion-vacia">
+        <h3 id="titulo-vacio">Dos consultas, una comparación</h3>
+        <p id="texto-vacio">Pulsa Comparar consultas para ver las diferencias.</p>
+    </div>
+    <div id="resultados-comparador" hidden>
+        <div id="clasificacion" class="clasificacion-comparador" data-resultado="">
+            <span class="icono-clasificacion">
+                <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
+            </span>
+            <div><h3 id="clasificacion-titulo"></h3><p id="clasificacion-detalle"></p></div>
+            <span id="estadisticas-bloques" class="detalle-archivo"></span>
+        </div>
+        <div id="metricas-textuales" class="metricas-comparacion">
+            <div class="metrica-comparacion metrica-verde"><span>Líneas añadidas</span><strong id="lineas-agregadas">0</strong></div>
+            <div class="metrica-comparacion metrica-roja"><span>Líneas eliminadas</span><strong id="lineas-eliminadas">0</strong></div>
+            <div class="metrica-comparacion metrica-ambar"><span>Líneas modificadas</span><strong id="lineas-modificadas">0</strong></div>
+            <div class="metrica-comparacion"><span>Líneas iguales</span><strong id="lineas-iguales">0</strong></div>
+        </div>
+        <div class="pestanas" role="tablist" aria-label="Tipo de comparación">
+            <button type="button" class="pestana" role="tab" id="tab-estructura" aria-controls="vista-estructura" aria-selected="true">Estructura <span id="total-cambios"></span></button>
+            <button type="button" class="pestana" role="tab" id="tab-texto" aria-controls="vista-texto" aria-selected="false" tabindex="-1">Diferencias de texto</button>
+        </div>
+        <div id="vista-estructura" class="vista-resultados vista-comparacion" role="tabpanel" aria-labelledby="tab-estructura" tabindex="0">
+            <p class="nota-comparacion">Los bloques se comparan por posición dentro del AST. Esta revisión estática no garantiza equivalencia de resultados ni rendimiento.</p>
+            <p id="aviso-estructura" class="aviso-ast" hidden></p>
+            <div id="cambios-estructura" class="cambios-estructura"></div>
+        </div>
+        <div id="vista-texto" class="vista-resultados vista-comparacion" role="tabpanel" aria-labelledby="tab-texto" tabindex="0" hidden>
+            <div class="barra-diferencias">
+                <div class="leyenda-diferencias">
+                    <span class="leyenda-roja">− Eliminada</span><span class="leyenda-verde">+ Añadida</span><span class="leyenda-ambar">~ Modificada</span>
+                </div>
+                <label for="solo-cambios"><input id="solo-cambios" type="checkbox" checked> Solo cambios</label>
+            </div>
+            <p id="aviso-texto" class="nota-comparacion" hidden></p>
+            <div id="contenedor-diferencias" class="contenedor-diferencias" tabindex="0" aria-label="Comparación de líneas">
+                <table class="tabla-diferencias">
+                    <colgroup><col style="width: 42px"><col></colgroup><colgroup><col style="width: 28px"></colgroup><colgroup><col style="width: 42px"><col></colgroup>
+                    <thead><tr><th colspan="2" scope="colgroup">A · Original</th><th aria-label="Tipo de cambio"></th><th colspan="2" scope="colgroup">B · Revisada</th></tr></thead>
+                    <tbody id="filas-diferencias"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/editor-sql.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/editor_compartido.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/comparador.js') }}" defer></script>
+{% endblock %}

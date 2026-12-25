@@ -64,10 +64,10 @@
                     <svg class="icono" aria-hidden="true"><use href="#i-formato"/></svg>
                     <span class="texto-navegacion">Formateador</span>
                 </a>
-                <button class="enlace deshabilitado" type="button" disabled title="Comparador: próximamente">
+                <a class="enlace{% if request.endpoint == 'paginas.comparador' %} activo{% endif %}" href="{{ url_for('paginas.comparador') }}" {% if request.endpoint == 'paginas.comparador' %}aria-current="page"{% endif %} title="Comparador">
                     <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
                     <span class="texto-navegacion">Comparador</span>
-                </button>
+                </a>
                 <button class="enlace deshabilitado" type="button" disabled title="Advertencias: próximamente">
                     <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
                     <span class="texto-navegacion">Advertencias</span>

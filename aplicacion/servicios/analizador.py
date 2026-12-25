@@ -1,26 +1,12 @@
-import sqlglot
-from sqlglot import exp
-
 from aplicacion.servicios.arbol_sintactico import construir_arbol
+from aplicacion.servicios.consultas import interpretar_consulta
 from aplicacion.servicios.estructura import analizar_estructura
 
 
 def analizar_consulta(consulta: str, dialecto: str) -> dict:
     """Realiza el análisis estructural de una consulta de selección."""
 
-    sentencias = [
-        sentencia
-        for sentencia in sqlglot.parse(consulta, read=dialecto)
-        if sentencia is not None and not isinstance(sentencia, exp.Semicolon)
-    ]
-
-    if len(sentencias) != 1:
-        raise ValueError("Introduce una única consulta SQL.")
-
-    arbol = sentencias[0]
-
-    if not isinstance(arbol, (exp.Select, exp.SetOperation)):
-        raise ValueError("Esta versión únicamente admite consultas SELECT.")
+    arbol = interpretar_consulta(consulta, dialecto)
 
     estructura = analizar_estructura(arbol, dialecto)
 

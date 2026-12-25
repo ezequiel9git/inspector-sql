@@ -2,6 +2,7 @@ from flask import Blueprint, current_app, jsonify, request
 from sqlglot.errors import ParseError, SqlglotError
 
 from aplicacion.servicios.analizador import analizar_consulta
+from aplicacion.servicios.comparador import ErrorConsulta, comparar_consultas
 from aplicacion.servicios.formateador import formatear_consulta
 
 rutas_api = Blueprint("api", __name__)
@@ -23,29 +24,32 @@ def estado():
     )
 
 
-def _recibir_consulta():
-    """Valida la entrada común a las herramientas que reciben una consulta."""
+def _recibir_datos():
     datos = request.get_json(silent=True)
-
     if not isinstance(datos, dict):
         raise ValueError("La petición debe contener un objeto JSON.")
-
-    consulta = datos.get("consulta")
     dialecto = datos.get("dialecto", current_app.config["DIALECTO_PREDETERMINADO"])
+    if dialecto not in current_app.config["DIALECTOS_ADMITIDOS"]:
+        raise ValueError("El dialecto seleccionado no está admitido.")
+    return datos, dialecto
 
+
+def _validar_consulta(consulta):
     if not isinstance(consulta, str) or not consulta.strip():
         raise ValueError("Introduce una consulta SQL.")
 
     if len(consulta) > current_app.config["LONGITUD_MAXIMA_CONSULTA"]:
         raise ValueError("La consulta supera la longitud máxima permitida.")
 
-    if dialecto not in current_app.config["DIALECTOS_ADMITIDOS"]:
-        raise ValueError("El dialecto seleccionado no está admitido.")
 
+def _recibir_consulta():
+    datos, dialecto = _recibir_datos()
+    consulta = datos.get("consulta")
+    _validar_consulta(consulta)
     return datos, consulta, dialecto
 
 
-def _error_sintactico(error):
+def _error_sintactico(error, **extra):
     # SQLGlot devuelve la posición de fin del token que provocó el error.
     datos_error = error.errors[0] if error.errors else {}
     linea = datos_error.get("line")
@@ -60,11 +64,13 @@ def _error_sintactico(error):
             "longitud": max(1, len(token)) if "\n" not in token else 1,
         }
 
-    return jsonify({"correcto": False, "error": ERROR_SINTAXIS, "ubicacion": ubicacion}), 400
+    return jsonify(
+        {"correcto": False, "error": ERROR_SINTAXIS, "ubicacion": ubicacion, **extra}
+    ), 400
 
 
-def _error_simple(mensaje):
-    return jsonify({"correcto": False, "error": mensaje}), 400
+def _error_simple(mensaje, **extra):
+    return jsonify({"correcto": False, "error": mensaje, **extra}), 400
 
 
 @rutas_api.post("/analizar")
@@ -111,3 +117,32 @@ def formatear():
         return _error_simple(ERROR_SINTAXIS)
     except RecursionError:
         return _error_simple("La consulta es demasiado compleja para formatearla.")
+
+
+@rutas_api.post("/comparar")
+def comparar():
+    """Compara dos consultas SELECT del mismo dialecto."""
+    try:
+        datos, dialecto = _recibir_datos()
+        for lado in ("a", "b"):
+            try:
+                _validar_consulta(datos.get(f"consulta_{lado}"))
+            except ValueError as error:
+                return _error_simple(str(error), consulta=lado)
+        resultado = comparar_consultas(datos["consulta_a"], datos["consulta_b"], dialecto)
+        return jsonify({"correcto": True, "resultado": resultado})
+    except ErrorConsulta as error:
+        causa = error.causa
+        if isinstance(causa, ParseError):
+            return _error_sintactico(causa, consulta=error.consulta)
+        if isinstance(causa, SqlglotError):
+            return _error_simple(ERROR_SINTAXIS, consulta=error.consulta)
+        if isinstance(causa, RecursionError):
+            return _error_simple("La consulta es demasiado compleja.", consulta=error.consulta)
+        return _error_simple(str(causa), consulta=error.consulta)
+    except ValueError as error:
+        return _error_simple(str(error))
+    except SqlglotError:
+        return _error_simple("No se pudo completar la comparación estructural.")
+    except RecursionError:
+        return _error_simple("Las consultas son demasiado complejas para compararlas.")

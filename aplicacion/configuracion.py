@@ -1,7 +1,7 @@
 class Configuracion:
     """Configuración general de Inspector SQL."""
 
-    MAX_CONTENT_LENGTH = 256 * 1024
+    MAX_CONTENT_LENGTH = 1536 * 1024
 
     DIALECTO_PREDETERMINADO = "oracle"
 
@@ -15,4 +15,4 @@ class Configuracion:
         "sqlite",
     )
 
-    VERSION = "0.6.0"
+    VERSION = "0.7.0"

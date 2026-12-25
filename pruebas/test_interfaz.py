@@ -121,3 +121,26 @@ def test_formateador_recursos_y_salida_solo_lectura():
     assert scripts.index("/static/js/editor_compartido.js") < scripts.index(
         "/static/js/formateador.js"
     )
+
+
+def test_pagina_comparador_y_editores():
+    with crear_aplicacion().test_client() as cliente:
+        respuesta = cliente.get("/comparador")
+        assert respuesta.status_code == 200
+        assert cliente.get("/static/js/comparador.js").status_code == 200
+    lector = LectorHTML()
+    lector.feed(respuesta.get_data(as_text=True))
+    elementos = lector.elementos
+    ids = [attrs["id"] for _, attrs in elementos if "id" in attrs]
+    assert len(ids) == len(set(ids))
+    por_id = {attrs["id"]: (tag, attrs) for tag, attrs in elementos if "id" in attrs}
+    for lado in ("a", "b"):
+        assert por_id[f"consulta-{lado}"][0] == "textarea"
+        assert "hidden" in por_id[f"editor-{lado}"][1]
+    activos = [attrs for _, attrs in elementos if attrs.get("aria-current") == "page"]
+    assert len(activos) == 1
+    assert activos[0]["href"] == "/comparador"
+    scripts = [attrs["src"] for tag, attrs in elementos if tag == "script" and "src" in attrs]
+    assert scripts.index("/static/js/editor_compartido.js") < scripts.index(
+        "/static/js/comparador.js"
+    )

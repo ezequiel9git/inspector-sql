@@ -4,7 +4,9 @@ import re
 from dataclasses import dataclass
 
 import sqlglot
-from sqlglot import Dialect, exp
+from sqlglot import Dialect
+
+from aplicacion.servicios.consultas import interpretar_consulta
 
 # Solo cambiamos la caja de palabras reservadas inequívocas del tokenizador.
 PALABRAS = frozenset(
@@ -190,21 +192,6 @@ def _firma_tokens(tokens, sql, palabras):
     return firma, resto if resto.strip() else ""
 
 
-def _consulta_unica(sql, dialecto):
-    # SQLGlot representa los comentarios posteriores al punto y coma como
-    # nodos Semicolon independientes; no son sentencias ejecutables.
-    sentencias = [
-        s
-        for s in sqlglot.parse(sql, read=dialecto)
-        if s is not None and not isinstance(s, exp.Semicolon)
-    ]
-    if len(sentencias) != 1:
-        raise ValueError("Introduce una única consulta SQL.")
-    if not isinstance(sentencias[0], (exp.Select, exp.SetOperation)):
-        raise ValueError("Esta versión únicamente admite consultas SELECT.")
-    return sentencias[0]
-
-
 def formatear_consulta(
     consulta: str,
     dialecto: str,
@@ -220,7 +207,7 @@ def formatear_consulta(
     if type(columnas) is not bool:
         raise ValueError("La opción de listas debe ser un valor booleano.")
 
-    arbol_original = _consulta_unica(consulta, dialecto)
+    arbol_original = interpretar_consulta(consulta, dialecto)
     tokenizador = Dialect.get_or_raise(dialecto)
     tokens = tokenizador.tokenize(consulta)
     resultado = _saltos_y_espacios(tokens, consulta, indentacion, palabras, columnas)
@@ -230,7 +217,7 @@ def formatear_consulta(
 
     try:
         tokens_resultado = tokenizador.tokenize(resultado)
-        arbol_resultado = _consulta_unica(resultado, dialecto)
+        arbol_resultado = interpretar_consulta(resultado, dialecto)
     except sqlglot.errors.SqlglotError as error:
         raise ValueError("No se pudo verificar un formato seguro para esta consulta.") from error
 
