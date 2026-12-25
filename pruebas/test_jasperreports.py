@@ -252,3 +252,46 @@ def test_pagina_y_recursos():
     for a in lector.atributos:
         if a.get("role") == "tab":
             assert a["aria-controls"] in ids
+
+
+def test_ejemplo_de_pagina_jasper_es_interpretable():
+    """El ejemplo integrado debe poder inspeccionarse sin un catálogo externo."""
+
+    class LectorConsulta(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.leyendo = False
+            self.consulta = ""
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "textarea" and dict(attrs).get("id") == "consulta":
+                self.leyendo = True
+
+        def handle_endtag(self, tag):
+            if tag == "textarea":
+                self.leyendo = False
+
+        def handle_data(self, datos):
+            if self.leyendo:
+                self.consulta += datos
+
+    with crear_aplicacion().test_client() as cliente:
+        pagina = cliente.get("/jasperreports")
+        lector = LectorConsulta()
+        lector.feed(pagina.get_data(as_text=True))
+        respuesta = cliente.post(
+            "/api/jasperreports", json={"consulta": lector.consulta, "dialecto": "oracle"}
+        )
+
+    assert respuesta.status_code == 200
+    resultado = respuesta.json["resultado"]
+    assert resultado["estado"] == "orientativo"
+    assert {parametro["nombre"] for parametro in resultado["parametros"]} == {
+        "FECHA_DESDE",
+        "ID_CLIENTE",
+        "ESTADOS",
+    }
+    assert {tabla["nombre"] for tabla in resultado["estructura"]["tablas"]} == {
+        "clientes",
+        "pedidos",
+    }

@@ -35,17 +35,17 @@
         <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
             aria-label="{{ t("Consulta JasperReports") }}" autocomplete="off"
             placeholder="{{ t("Escribe o pega una consulta SELECT...") }}">SELECT
-    c.c_codigo,
-    c.d_denominacion,
-    COUNT(m.x_matricula) AS matriculas
-FROM tlcentros c
-JOIN tlmatalu m
-    ON m.x_centro = c.x_centro
-WHERE m.c_anno = $P{P_ANNO}
-    AND c.x_centro = $P{PCENTRO}
-    AND $X{IN, m.x_matricula, P_MATRICULAS}
-GROUP BY c.c_codigo, c.d_denominacion
-ORDER BY c.d_denominacion;</textarea>
+    c.id,
+    c.nombre,
+    COUNT(p.id) AS total_pedidos
+FROM clientes c
+JOIN pedidos p
+    ON p.id_cliente = c.id
+WHERE p.fecha >= $P{FECHA_DESDE}
+    AND c.id = $P{ID_CLIENTE}
+    AND $X{IN, p.estado, ESTADOS}
+GROUP BY c.id, c.nombre
+ORDER BY c.nombre;</textarea>
         <div id="editor-codemirror" class="editor-codemirror" hidden></div>
 
         <p id="ayuda-editor" class="ayuda-editor" hidden>

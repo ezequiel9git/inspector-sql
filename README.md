@@ -2,7 +2,7 @@
 
 **Understand complex SQL queries before you run them.**
 
-[Español](README.es.md) · [Installation](#getting-started) · [Architecture](docs/arquitectura.md)
+[Español](README.es.md) · [Installation](#getting-started) · [Architecture](docs/arquitectura.md) · [Changelog](CHANGELOG.md)
 
 Inspector SQL is a lightweight, local web application for developers who work with SQL. It inspects query structure, formats SQL, compares changes and visualizes relationships — without a database connection, an account or a query history.
 
@@ -24,6 +24,8 @@ Designed with **Oracle SQL** and reporting workflows in mind, it also supports P
 The editor includes syntax highlighting, dialect-aware keyword suggestions, line numbers and syntax-error positioning where available. The interface supports light, dark and automatic themes, Spanish and English, keyboard shortcuts and responsive layouts.
 
 ![Interactive SQL relationship diagram in light mode](docs/capturas/relaciones.jpg)
+
+[See the JasperReports parameter inspector](docs/capturas/jasperreports.jpg).
 
 ## Getting started
 
@@ -96,4 +98,4 @@ Node.js and npm are needed only to modify and rebuild the editor bundle. See the
 
 ## Project status and license
 
-Active development; approaching the first stable release. The project's own license is pending. Third-party editor components retain their [respective licenses](aplicacion/static/vendor/LICENCIAS-editor.txt).
+**Version 1.0.0 — first stable release for local use.** See the [changelog](CHANGELOG.md) for highlights. The project's own code is distributed under the [MIT License](LICENSE). Third-party editor components retain their [respective licenses](aplicacion/static/vendor/LICENCIAS-editor.txt).
