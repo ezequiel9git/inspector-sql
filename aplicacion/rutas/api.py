@@ -42,7 +42,13 @@ def _validar_consulta(consulta):
     if not isinstance(consulta, str) or not consulta.strip():
         raise ValueError("Introduce una consulta SQL.")
 
-    if len(consulta) > current_app.config["LONGITUD_MAXIMA_CONSULTA"]:
+    # Igual que maxlength del navegador y el editor: unidades UTF-16.
+    try:
+        longitud = len(consulta.encode("utf-16-le")) // 2
+    except UnicodeEncodeError as error:
+        raise ValueError("La consulta contiene caracteres Unicode no válidos.") from error
+
+    if longitud > current_app.config["LONGITUD_MAXIMA_CONSULTA"]:
         raise ValueError("La consulta supera la longitud máxima permitida.")
 
 

@@ -29,11 +29,16 @@ def traducir(texto, **parametros):
     return mensaje.format(**parametros) if parametros else mensaje
 
 
+def es_peticion_api():
+    """Incluye rutas inexistentes y métodos no permitidos de la API."""
+    return request.path == "/api" or request.path.startswith("/api/")
+
+
 def configurar_idiomas(aplicacion):
     @aplicacion.before_request
     def seleccionar_idioma():
         # La API mantiene español por defecto; cada pestaña solicita su idioma.
-        if request.blueprint == "api":
+        if es_peticion_api():
             g.idioma = idioma_valido(request.headers.get(CABECERA))
         else:
             g.idioma = idioma_valido(request.args.get("idioma", request.cookies.get(COOKIE)))
@@ -52,7 +57,7 @@ def configurar_idiomas(aplicacion):
                     samesite="Lax",
                     secure=request.is_secure,
                 )
-        elif request.blueprint == "api":
+        elif es_peticion_api():
             respuesta.headers["Content-Language"] = idioma_actual()
             respuesta.vary.add(CABECERA)
         return respuesta

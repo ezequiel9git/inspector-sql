@@ -2,6 +2,7 @@ from flask import Flask
 
 from aplicacion.configuracion import Configuracion
 from aplicacion.internacionalizacion import configurar_idiomas
+from aplicacion.seguridad import configurar_respuestas
 
 
 def crear_aplicacion():
@@ -11,6 +12,7 @@ def crear_aplicacion():
 
     aplicacion.config.from_object(Configuracion)
     configurar_idiomas(aplicacion)
+    configurar_respuestas(aplicacion)
 
     from aplicacion.rutas.api import rutas_api
     from aplicacion.rutas.paginas import rutas_paginas

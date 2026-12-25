@@ -16,4 +16,7 @@ def interpretar_consulta(consulta: str, dialecto: str) -> exp.Expression:
         raise ValueError("Introduce una única consulta SQL.")
     if not isinstance(sentencias[0], (exp.Select, exp.SetOperation)):
         raise ValueError("Esta versión únicamente admite consultas SELECT.")
+    # Un SELECT puede contener escritura en una CTE o una cláusula INTO.
+    if any(isinstance(nodo, (exp.DML, exp.DDL, exp.Into)) for nodo in sentencias[0].walk()):
+        raise ValueError("Esta versión únicamente admite consultas SELECT.")
     return sentencias[0]
