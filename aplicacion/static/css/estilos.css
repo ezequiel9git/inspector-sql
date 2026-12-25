@@ -519,3 +519,65 @@ pre { min-width: 0; margin: 0; border-radius: 8px; border: 1px solid var(--borde
 @media (max-width: 560px) {
     .editor-codemirror { height: 390px; }
 }
+
+/* Formateador: controles compartidos y dos editores equivalentes. */
+.enlace:not(.activo):not(.deshabilitado):hover {
+    color: var(--texto);
+    background: var(--superficie-secundaria);
+    border-color: var(--borde);
+}
+
+.opciones-formato {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 1800px;
+    margin: 0 auto 18px;
+    padding: 14px 18px;
+}
+.opcion-formato { display: flex; flex-direction: column; min-width: 0; gap: 7px; }
+.opcion-formato label { color: var(--texto-secundario); font-size: 12px; }
+.opcion-formato select { width: 100%; min-width: 0; }
+
+.espacio-formateador {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: max(540px, calc(100dvh - 315px));
+}
+.resultado-formato { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.punto-resultado { background: var(--acento); }
+.comparacion-formato {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 7px;
+    min-height: 31px;
+    padding: 7px 14px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    border-top: 1px solid var(--borde);
+}
+.comparacion-formato > div { display: flex; align-items: center; gap: 6px; color: var(--acento); }
+.comparacion-formato .icono { width: 14px; height: 14px; }
+.acciones-formato { justify-content: flex-start; }
+.estado-copia-formato { color: var(--texto-secundario); font-size: 11px; }
+.acciones-formato .boton:disabled { cursor: not-allowed; }
+
+@media (max-width: 900px) {
+    .opciones-formato { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .espacio-formateador { grid-template-columns: minmax(0, 1fr); height: auto; }
+}
+@media (max-width: 560px) {
+    /* Dos herramientas accesibles también cuando no hay barra lateral fija. */
+    .barra-lateral {
+        display: block;
+        padding: 8px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--borde);
+    }
+    .barra-lateral .navegacion { display: flex; gap: 7px; }
+    .barra-lateral .enlace { flex: 1; gap: 6px; padding: 8px 5px; margin: 0; font-size: 12px; }
+    .barra-lateral .enlace .texto-navegacion { display: inline; }
+    .barra-lateral .enlace.deshabilitado, .barra-lateral .privacidad { display: none; }
+    .opciones-formato { padding: 12px; margin-bottom: 14px; gap: 10px; }
+}

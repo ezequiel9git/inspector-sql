@@ -25,6 +25,7 @@
             <symbol id="i-columnas" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
             <symbol id="i-subconsulta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
             <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+            <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
             <symbol id="i-arbol" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/></symbol>
         </defs>
     </svg>
@@ -55,14 +56,14 @@
             <nav aria-label="Herramientas" class="navegacion">
                 <p class="titulo-navegacion">Herramientas</p>
 
-                <a class="enlace activo" href="/" aria-current="page" title="Analizador SQL">
+                <a class="enlace{% if request.endpoint == 'paginas.inicio' %} activo{% endif %}" href="{{ url_for('paginas.inicio') }}" {% if request.endpoint == 'paginas.inicio' %}aria-current="page"{% endif %} title="Analizador SQL">
                     <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
                     <span class="texto-navegacion">Analizador SQL</span>
                 </a>
-                <button class="enlace deshabilitado" type="button" disabled title="Formateador: próximamente">
+                <a class="enlace{% if request.endpoint == 'paginas.formateador' %} activo{% endif %}" href="{{ url_for('paginas.formateador') }}" {% if request.endpoint == 'paginas.formateador' %}aria-current="page"{% endif %} title="Formateador">
                     <svg class="icono" aria-hidden="true"><use href="#i-formato"/></svg>
                     <span class="texto-navegacion">Formateador</span>
-                </button>
+                </a>
                 <button class="enlace deshabilitado" type="button" disabled title="Comparador: próximamente">
                     <svg class="icono" aria-hidden="true"><use href="#i-comparar"/></svg>
                     <span class="texto-navegacion">Comparador</span>

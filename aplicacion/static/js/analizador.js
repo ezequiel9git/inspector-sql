@@ -10,32 +10,12 @@ const mensaje = document.getElementById("mensaje");
 const estadoVacio = document.getElementById("estado-vacio");
 const consultaEjemplo = consulta.defaultValue;
 
-// Mejora progresiva: si no se carga el bundle, el textarea sigue funcionando.
-function inicializarEditor() {
-    try {
-        if (window.InspectorEditor) {
-            return window.InspectorEditor.crear(
-                consulta,
-                document.getElementById("editor-codemirror"),
-                dialecto.value,
-                analizarConsulta
-            );
-        }
-    } catch (error) {
-        console.warn("No se pudo inicializar el editor avanzado.", error);
-    }
-
-    return {
-        establecerTexto(texto) { consulta.value = texto; },
-        establecerDialecto() {},
-        establecerSoloLectura(valor) { consulta.readOnly = valor; },
-        enfocar() { consulta.focus(); },
-        limpiarDiagnostico() {},
-        mostrarDiagnostico() {}
-    };
-}
-
-const editor = inicializarEditor();
+const editor = crearEditorSQL(
+    consulta,
+    document.getElementById("editor-codemirror"),
+    dialecto.value,
+    analizarConsulta
+);
 
 function actualizarEstado(estado, texto) {
     document.getElementById("estado-analisis").dataset.estado = estado;

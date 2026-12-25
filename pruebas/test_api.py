@@ -159,3 +159,12 @@ def test_error_no_sintactico_no_inventa_posicion():
 
     assert respuesta.status_code == 400
     assert respuesta.get_json().get("ubicacion") is None
+
+
+def test_analizar_comentario_despues_del_punto_y_coma(cliente):
+    respuesta = cliente.post(
+        "/api/analizar",
+        json={"consulta": "SELECT nombre FROM empleados; -- comentario final"},
+    )
+    assert respuesta.status_code == 200
+    assert respuesta.get_json()["correcto"] is True

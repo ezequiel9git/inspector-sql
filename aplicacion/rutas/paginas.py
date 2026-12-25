@@ -11,3 +11,12 @@ def inicio():
         "analizador.html",
         version=current_app.config["VERSION"],
     )
+
+
+@rutas_paginas.get("/formateador")
+def formateador():
+    """Muestra el espacio de trabajo del formateador SQL."""
+    return render_template(
+        "formateador.html",
+        version=current_app.config["VERSION"],
+    )

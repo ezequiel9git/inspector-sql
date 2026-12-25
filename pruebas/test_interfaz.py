@@ -80,3 +80,44 @@ def test_recursos_editor_locales():
     assert b"InspectorEditor" in editor.data
     assert licencias.status_code == 200
     assert b"@codemirror/lang-sql" in licencias.data
+
+
+def test_pagina_formateador_y_navegacion():
+    with crear_aplicacion().test_client() as cliente:
+        respuesta = cliente.get("/formateador")
+        principal = cliente.get("/")
+    assert respuesta.status_code == 200
+
+    lector = LectorHTML()
+    lector.feed(respuesta.get_data(as_text=True))
+    elementos = lector.elementos
+    identificadores = [attrs["id"] for _, attrs in elementos if "id" in attrs]
+    assert len(identificadores) == len(set(identificadores))
+    activos = [attrs for _, attrs in elementos if attrs.get("aria-current") == "page"]
+    assert len(activos) == 1
+    assert activos[0]["href"] == "/formateador"
+    assert b'href="/formateador"' in principal.data
+
+
+def test_formateador_recursos_y_salida_solo_lectura():
+    with crear_aplicacion().test_client() as cliente:
+        respuesta = cliente.get("/formateador")
+        for ruta in ("editor_compartido", "formateador"):
+            assert cliente.get(f"/static/js/{ruta}.js").status_code == 200
+    lector = LectorHTML()
+    lector.feed(respuesta.get_data(as_text=True))
+    por_id = {attrs["id"]: (tag, attrs) for tag, attrs in lector.elementos if "id" in attrs}
+    assert por_id["consulta"][0] == "textarea"
+    assert por_id["consulta-formateada"][0] == "textarea"
+    assert "readonly" in por_id["consulta-formateada"][1]
+    assert "disabled" in por_id["btn-copiar"][1]
+    assert "disabled" in por_id["btn-descargar"][1]
+    scripts = [
+        attrs["src"] for tag, attrs in lector.elementos if tag == "script" and "src" in attrs
+    ]
+    assert scripts.index("/static/vendor/editor-sql.js") < scripts.index(
+        "/static/js/editor_compartido.js"
+    )
+    assert scripts.index("/static/js/editor_compartido.js") < scripts.index(
+        "/static/js/formateador.js"
+    )

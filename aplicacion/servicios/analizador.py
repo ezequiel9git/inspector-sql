@@ -9,7 +9,9 @@ def analizar_consulta(consulta: str, dialecto: str) -> dict:
     """Realiza el análisis estructural de una consulta de selección."""
 
     sentencias = [
-        sentencia for sentencia in sqlglot.parse(consulta, read=dialecto) if sentencia is not None
+        sentencia
+        for sentencia in sqlglot.parse(consulta, read=dialecto)
+        if sentencia is not None and not isinstance(sentencia, exp.Semicolon)
     ]
 
     if len(sentencias) != 1:

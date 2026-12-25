@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block titulo %}Formateador SQL | Inspector SQL{% endblock %}
+
+{% block contenido %}
+<div class="encabezado-pagina">
+    <div>
+        <h1>Formateador SQL</h1>
+        <p>Ordena y da formato a una consulta SELECT conservando su estructura, literales y comentarios.</p>
+    </div>
+</div>
+
+<div class="opciones-formato panel" aria-label="Opciones de formato">
+    <div class="opcion-formato">
+        <label for="dialecto">Dialecto</label>
+        <select id="dialecto">
+            <option value="oracle">Oracle</option>
+            <option value="postgres">PostgreSQL</option>
+            <option value="mysql">MySQL</option>
+            <option value="tsql">SQL Server</option>
+            <option value="sqlite">SQLite</option>
+        </select>
+    </div>
+    <div class="opcion-formato">
+        <label for="indentacion">Indentación</label>
+        <select id="indentacion">
+            <option value="2">2 espacios</option>
+            <option value="4" selected>4 espacios</option>
+            <option value="8">8 espacios</option>
+        </select>
+    </div>
+    <div class="opcion-formato">
+        <label for="palabras">Palabras reservadas</label>
+        <select id="palabras">
+            <option value="mayusculas">MAYÚSCULAS</option>
+            <option value="minusculas">minúsculas</option>
+            <option value="original">Conservar original</option>
+        </select>
+    </div>
+    <div class="opcion-formato">
+        <label for="columnas">Listas de columnas</label>
+        <select id="columnas">
+            <option value="true">Una por línea</option>
+            <option value="false">Sin añadir saltos</option>
+        </select>
+    </div>
+</div>
+
+<div class="espacio-trabajo espacio-formateador">
+    <section class="panel panel-editor" aria-labelledby="titulo-editor">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
+                <h2 id="titulo-editor">SQL original</h2>
+            </div>
+        </div>
+        <div class="editor-barra">
+            <span><span class="punto-archivo"></span> consulta.sql</span>
+            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+        </div>
+
+        <label class="solo-lectores" for="consulta">Consulta SQL original</label>
+        <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
+            aria-label="Consulta SQL original" autocomplete="off"
+            placeholder="Escribe o pega una consulta SELECT...">select e.nombre,e.salario,d.denominacion,
+nvl(e.complemento,0) as complemento
+from empleados e left join departamentos d
+on e.id_departamento=d.id
+where e.salario&gt;1500 and e.fecha_alta&gt;=:P_FECHA
+order by d.denominacion,e.nombre;</textarea>
+        <div id="editor-codemirror" class="editor-codemirror" hidden></div>
+
+        <p id="ayuda-editor" class="ayuda-editor" hidden>
+            <span>Ctrl + Espacio: autocompletar</span>
+            <span>Ctrl + F: buscar</span>
+            <span>Esc, después Tab: salir del editor</span>
+        </p>
+
+        <div class="acciones">
+            <button id="btn-formatear" class="boton primario" type="button">
+                <svg class="icono" aria-hidden="true"><use href="#i-formato"/></svg>
+                <span id="texto-btn-formatear">Formatear consulta</span>
+                <kbd>Ctrl ↵</kbd>
+            </button>
+            <div class="acciones-secundarias">
+                <button id="btn-ejemplo" class="boton secundario" type="button" title="Cargar ejemplo Oracle">
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                </button>
+                <button id="btn-limpiar" class="boton secundario" type="button">
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                </button>
+            </div>
+        </div>
+        <div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="panel panel-resultados panel-formato" id="panel-resultados" aria-labelledby="titulo-resultados" aria-busy="false">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <svg class="icono" aria-hidden="true"><use href="#i-formato"/></svg>
+                <h2 id="titulo-resultados">SQL formateado</h2>
+            </div>
+            <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
+                <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+            </span>
+        </div>
+
+        <div id="estado-vacio" class="estado-vacio">
+            <div class="ilustracion-vacia" aria-hidden="true">
+                <svg viewBox="0 0 120 90">
+                    <rect x="11" y="12" width="98" height="66" rx="8" class="nodo-vacio"/>
+                    <path d="M25 29h32m-32 12h67M33 53h44m-44 12h25" fill="none" stroke="#a5b4fc" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h3 id="titulo-vacio">Tu SQL, más legible</h3>
+            <p id="texto-vacio">Selecciona tus preferencias y pulsa Formatear consulta.</p>
+        </div>
+
+        <div id="resultado-formato" class="resultado-formato" hidden>
+            <div class="editor-barra">
+                <span><span class="punto-archivo punto-resultado"></span> consulta-formateada.sql</span>
+                <span id="resultado-estadisticas">0 líneas · 0 caracteres</span>
+            </div>
+            <label class="solo-lectores" for="consulta-formateada">Consulta SQL formateada (solo lectura)</label>
+            <textarea id="consulta-formateada" class="editor-sql" readonly maxlength="250000"
+                aria-label="Consulta SQL formateada (solo lectura)" spellcheck="false"></textarea>
+            <div id="editor-resultado" class="editor-codemirror" hidden></div>
+            <div class="comparacion-formato">
+                <div>
+                    <svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>
+                    <span id="verificacion-formato">Estructura verificada</span>
+                </div>
+                <span id="cambio-lineas"></span>
+            </div>
+        </div>
+
+        <div class="acciones acciones-formato">
+            <button id="btn-copiar" class="boton secundario" type="button" disabled>
+                <svg class="icono" aria-hidden="true"><use href="#i-copiar"/></svg> Copiar SQL
+            </button>
+            <button id="btn-descargar" class="boton secundario" type="button" disabled>
+                <svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg> Descargar .sql
+            </button>
+            <span id="estado-copia" class="estado-copia-formato" role="status" aria-live="polite"></span>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/editor-sql.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/editor_compartido.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/formateador.js') }}" defer></script>
+{% endblock %}
