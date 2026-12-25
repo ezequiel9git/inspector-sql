@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block titulo %}Relaciones SQL | Inspector SQL{% endblock %}
+
+{% block contenido %}
+<div class="encabezado-pagina">
+    <div>
+        <h1>Relaciones SQL</h1>
+        <p>Visualiza las fuentes y las condiciones que las conectan en cada bloque de consulta.</p>
+    </div>
+</div>
+
+<div class="espacio-trabajo espacio-relaciones">
+    <section class="panel panel-editor" aria-labelledby="titulo-editor">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <svg class="icono" aria-hidden="true"><use href="#i-analizar"/></svg>
+                <h2 id="titulo-editor">Editor SQL</h2>
+            </div>
+            <div class="selector-dialecto">
+                <label for="dialecto">Dialecto</label>
+                <select id="dialecto">
+                    <option value="oracle">Oracle</option>
+                    <option value="postgres">PostgreSQL</option>
+                    <option value="mysql">MySQL</option>
+                    <option value="tsql">SQL Server</option>
+                    <option value="sqlite">SQLite</option>
+                </select>
+            </div>
+        </div>
+        <div class="editor-barra">
+            <span><span class="punto-archivo"></span> consulta.sql</span>
+            <span id="editor-estadisticas">0 líneas · 0 caracteres</span>
+        </div>
+        <label class="solo-lectores" for="consulta">Consulta SQL para visualizar</label>
+        <textarea id="consulta" class="editor-sql" spellcheck="false" maxlength="50000"
+            aria-label="Consulta SQL para visualizar" autocomplete="off"
+            placeholder="Escribe o pega una consulta SELECT...">WITH activos AS (
+    SELECT id, id_departamento, nombre
+    FROM empleados
+    WHERE activo = 'S'
+)
+SELECT e.nombre,
+       d.denominacion,
+       c.nombre AS centro
+FROM activos e
+JOIN departamentos d
+    ON d.id = e.id_departamento
+LEFT JOIN centros c
+    ON c.id = d.id_centro;</textarea>
+        <div id="editor-codemirror" class="editor-codemirror" hidden></div>
+
+        <p id="ayuda-editor" class="ayuda-editor" hidden>
+            <span>Ctrl + Espacio: autocompletar</span>
+            <span>Ctrl + F: buscar</span>
+            <span>Esc, después Tab: salir del editor</span>
+        </p>
+
+        <div class="acciones">
+            <button id="btn-generar" class="boton primario" type="button">
+                <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
+                <span id="texto-btn-generar">Generar diagrama</span>
+                <kbd>Ctrl ↵</kbd>
+            </button>
+            <div class="acciones-secundarias">
+                <button id="btn-ejemplo" class="boton secundario" type="button">
+                    <svg class="icono" aria-hidden="true"><use href="#i-ejemplo"/></svg> Ejemplo
+                </button>
+                <button id="btn-limpiar" class="boton secundario" type="button">
+                    <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg> Limpiar
+                </button>
+            </div>
+        </div>
+        <div id="mensaje" class="mensaje error" role="status" hidden></div>
+    </section>
+
+
+    <section class="panel panel-resultados" id="panel-resultados" aria-labelledby="titulo-resultados" aria-busy="false">
+        <div class="cabecera-panel">
+            <div class="titulo-panel">
+                <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
+                <h2 id="titulo-resultados">Diagrama de relaciones</h2>
+            </div>
+            <span class="estado-analisis" id="estado-analisis" data-estado="pendiente">
+                <span class="punto-estado"></span><span id="texto-estado" role="status">Pendiente</span>
+            </span>
+        </div>
+        <div id="estado-vacio" class="estado-vacio">
+            <div class="ilustracion-vacia" aria-hidden="true">
+                <svg viewBox="0 0 120 90">
+                    <path d="M37 24h47v42H37" class="trazo-vacio" fill="none" stroke-width="2"/>
+                    <rect x="10" y="12" width="38" height="25" rx="5" class="nodo-vacio"/>
+                    <rect x="72" y="32" width="38" height="25" rx="5" class="principal-vacio"/>
+                    <rect x="10" y="54" width="38" height="25" rx="5" class="nodo-vacio"/>
+                </svg>
+            </div>
+            <h3 id="titulo-vacio">Explora la estructura de tu SQL</h3>
+            <p id="texto-vacio">Genera un diagrama para inspeccionar fuentes y condiciones de unión.</p>
+        </div>
+        <div id="resultados-relaciones" class="resultados-relaciones" hidden>
+            <div class="grafo-controles">
+                <label for="bloque-grafo">Bloque de consulta</label>
+                <select id="bloque-grafo"></select>
+                <div id="metricas-grafo" class="grafo-metricas" role="status"></div>
+            </div>
+            <div class="grafo-herramientas">
+                <div class="grafo-leyenda">
+                    <span class="leyenda-tabla">Tabla</span>
+                    <span class="leyenda-cte">CTE</span>
+                    <span class="leyenda-derivada">Derivada</span>
+                    <span class="leyenda-otra">Otra</span>
+                </div>
+                <div class="grafo-zoom" role="group" aria-label="Controles del diagrama">
+                    <button class="boton secundario" id="zoom-menos" type="button" aria-label="Reducir zoom">−</button>
+                    <output id="zoom-valor">100%</output>
+                    <button class="boton secundario" id="zoom-mas" type="button" aria-label="Aumentar zoom">+</button>
+                    <button class="boton secundario" id="ajustar-grafo" type="button">Ajustar</button>
+                    <button class="boton secundario" id="reiniciar-grafo" type="button">Ordenar</button>
+                </div>
+            </div>
+            <div id="visor-grafo" class="visor-grafo" tabindex="0" aria-label="Diagrama interactivo. Usa las flechas para desplazarlo." aria-describedby="ayuda-grafo">
+                <div id="mundo-grafo" class="mundo-grafo">
+                    <svg id="aristas-grafo" class="aristas-grafo" aria-hidden="true"></svg>
+                    <div id="nodos-grafo"></div>
+                </div>
+                <p id="grafo-sin-fuentes" class="grafo-sin-fuentes" hidden>Este bloque no contiene fuentes representables.</p>
+            </div>
+            <p id="ayuda-grafo" class="ayuda-grafo">Arrastra las tarjetas o el fondo · Selecciona una fuente o un vínculo para inspeccionarlo.</p>
+            <div class="grafo-inspector">
+                <label for="elemento-grafo">Inspeccionar</label>
+                <select id="elemento-grafo"><option value="">Selecciona un elemento</option></select>
+                <div id="detalle-grafo" class="detalle-grafo" aria-live="polite"></div>
+                <details id="sin-resolver-grafo" class="grafo-pendientes" hidden>
+                    <summary id="titulo-pendientes"></summary>
+                    <div id="lista-pendientes"></div>
+                </details>
+                <p id="limite-grafo" class="aviso-ast" hidden>Diagrama limitado por tamaño. Pueden faltar fuentes, vínculos o fragmentos.</p>
+            </div>
+            <p class="nota-revision">Relaciones sintácticas, no claves foráneas ni cardinalidades verificadas. Las líneas discontinuas indican enlaces sin predicado ON/WHERE asignable.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/editor-sql.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/editor_compartido.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/relaciones.js') }}" defer></script>
+{% endblock %}

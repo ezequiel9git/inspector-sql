@@ -5,6 +5,7 @@ from aplicacion.servicios.advertencias import inspeccionar_consulta
 from aplicacion.servicios.analizador import analizar_consulta
 from aplicacion.servicios.comparador import ErrorConsulta, comparar_consultas
 from aplicacion.servicios.formateador import formatear_consulta
+from aplicacion.servicios.relaciones import construir_relaciones
 
 rutas_api = Blueprint("api", __name__)
 
@@ -164,3 +165,20 @@ def advertencias():
         return _error_simple(ERROR_SINTAXIS)
     except RecursionError:
         return _error_simple("La consulta es demasiado compleja para revisar sus advertencias.")
+
+
+@rutas_api.post("/relaciones")
+def relaciones():
+    """Construye el grafo de fuentes y relaciones de una consulta."""
+    try:
+        _, consulta, dialecto = _recibir_consulta()
+        resultado = construir_relaciones(consulta, dialecto)
+        return jsonify({"correcto": True, "resultado": resultado})
+    except ValueError as error:
+        return _error_simple(str(error))
+    except ParseError as error:
+        return _error_sintactico(error)
+    except SqlglotError:
+        return _error_simple("No se pudieron identificar las relaciones de la consulta.")
+    except RecursionError:
+        return _error_simple("La consulta es demasiado compleja para representar sus relaciones.")

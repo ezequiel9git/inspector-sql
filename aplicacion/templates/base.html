@@ -72,10 +72,10 @@
                     <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
                     <span class="texto-navegacion">Advertencias</span>
                 </a>
-                <button class="enlace deshabilitado" type="button" disabled title="Relaciones: próximamente">
+                <a class="enlace{% if request.endpoint == 'paginas.relaciones' %} activo{% endif %}" href="{{ url_for('paginas.relaciones') }}" {% if request.endpoint == 'paginas.relaciones' %}aria-current="page"{% endif %} title="Relaciones">
                     <svg class="icono" aria-hidden="true"><use href="#i-relaciones"/></svg>
                     <span class="texto-navegacion">Relaciones</span>
-                </button>
+                </a>
             </nav>
 
             <div class="privacidad">

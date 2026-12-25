@@ -30,3 +30,8 @@ def comparador():
 @rutas_paginas.get("/advertencias")
 def advertencias():
     return render_template("advertencias.html", version=current_app.config["VERSION"])
+
+
+@rutas_paginas.get("/relaciones")
+def relaciones():
+    return render_template("relaciones.html", version=current_app.config["VERSION"])
